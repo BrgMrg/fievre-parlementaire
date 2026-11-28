@@ -230,3 +230,6 @@ outputs/oof/
 outputs/test/
 *.parquet
 outputs/annotations.jsonl
+.venv/
+.DS_Store
+data/cache/
