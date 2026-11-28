@@ -1,0 +1,4 @@
+- Métrique : CCC de Lin (pas R²), sur les deux cibles.
+- Pas de y_train : défi non supervisé.
+- Prédictions dans [0, 1].
+- Ignorer l'hypothèse de corrélation entre les familles I et E.
