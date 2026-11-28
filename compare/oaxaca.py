@@ -45,7 +45,8 @@ COLONNES = ["id", "clean_text", "date", "source"] + LONGUEUR + STRUCTURE + list(
 PAIRES_TEMOINS = [("assemblee", "senat"), ("uk_commons", "us_congress")]
 PAIRES_MIXTES = [("uk_commons", "assemblee"), ("us_congress", "assemblee"),
                  ("uk_commons", "senat"), ("us_congress", "senat")]
-PAIRES_ITALIE = [("assemblee", "italia"), ("uk_commons", "italia")]
+PAIRES_ITALIE = [("assemblee", "italia"), ("uk_commons", "italia"),
+                 ("senat", "italia"), ("us_congress", "italia")]
 
 
 def construire_echantillon(force: bool = False) -> pd.DataFrame:

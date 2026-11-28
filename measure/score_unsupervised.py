@@ -100,7 +100,7 @@ def score_language_subset(df_lang: pd.DataFrame, lang: str) -> pd.DataFrame:
     return result
 
 
-def run_scoring(sample_only: bool = False) -> None:
+def run_scoring(sample_only: bool = False, sans_italie: bool = False) -> None:
     """Exécute le pipeline complet et sauvegarde outputs/marqueurs.parquet."""
     data_dir = Path("data")
     out_dir = Path("outputs")
@@ -121,6 +121,11 @@ def run_scoring(sample_only: bool = False) -> None:
             if path.exists():
                 print(f"Chargement de {path}...")
                 frames.append(load_split_texts(path, default_source=def_src))
+            elif def_src == "italia" and not sans_italie:
+                raise FileNotFoundError(
+                    f"{path} introuvable : sans lui, l'Italie n'a ni profils ni invariance sur le site. "
+                    "Copie x_Italia.csv dans data/ ou relance avec --sans-italie."
+                )
             else:
                 print(f"Attention : fichier introuvable ignoré -> {path}")
 
@@ -152,5 +157,6 @@ if __name__ == "__main__":
         action="store_true",
         help="Teste uniquement sur data/sample_x_test.csv (10 000 lignes).",
     )
+    parser.add_argument("--sans-italie", action="store_true", help="Autorise l'absence de data/x_Italia.csv.")
     args = parser.parse_args()
-    run_scoring(sample_only=args.sample)
+    run_scoring(sample_only=args.sample, sans_italie=args.sans_italie)

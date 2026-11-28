@@ -41,6 +41,27 @@ def compute_icc_2_1(ratings: np.ndarray) -> float:
     return float((ms_subjects - ms_error) / denom)
 
 
+def echantillon_italie(path: Path, n: int, rng: np.random.Generator) -> pd.DataFrame | None:
+    """Tire environ n discours italiens au hasard (lecture par morceaux), même convention d'id que score_unsupervised."""
+    if not path.exists():
+        print(f"Attention : {path} introuvable, pas de validation pour l'italien.")
+        return None
+    entete = pd.read_csv(path, nrows=0).columns
+    col = "clean_text" if "clean_text" in entete else "text"
+    total = sum(len(ch) for ch in pd.read_csv(path, usecols=[col], chunksize=200_000))
+    p = min(1.0, 1.5 * n / max(1, total))
+    morceaux, debut = [], 0
+    for ch in pd.read_csv(path, usecols=[col], chunksize=200_000):
+        ids = [f"italia_{i}" for i in range(debut, debut + len(ch))]
+        debut += len(ch)
+        garde = rng.random(len(ch)) < p
+        morceaux.append(pd.DataFrame({"id": np.array(ids)[garde], "source": "italia",
+                                      "clean_text": ch[col].to_numpy()[garde]}))
+    it = pd.concat(morceaux, ignore_index=True).head(n)
+    print(f"Échantillon italien pour la validation : {len(it)} discours")
+    return it
+
+
 def run_validation(n_perturbations: int = 5, drop_ratio: float = 0.20) -> None:
     """Évalue l'ICC(2,1) par sous-échantillonnage lexical et exporte 30 discours à relire."""
     rng = np.random.default_rng(SEED)
@@ -50,6 +71,11 @@ def run_validation(n_perturbations: int = 5, drop_ratio: float = 0.20) -> None:
 
     sample_path = data_dir / "sample_x_test.csv"
     df = load_split_texts(sample_path)
+    # sample_x_test.csv ne contient que les 4 parlements du train : sans échantillon italien,
+    # validation_icc.csv n'a aucune ligne « it » et export_json écarte tous les profils de l'Italie.
+    italia = echantillon_italie(data_dir / "x_Italia.csv", n=max(1, len(df) // max(1, df["source"].nunique())), rng=rng)
+    if italia is not None:
+        df = pd.concat([df, italia], ignore_index=True)
     df["lang"] = df["source"].map(SOURCE_TO_LANG)
     df = df.dropna(subset=["lang"]).reset_index(drop=True)
 

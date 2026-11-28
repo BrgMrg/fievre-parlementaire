@@ -91,6 +91,8 @@ def run_invariance(sample_only: bool = False) -> None:
             (data_dir / "x_test_final.csv", None),
             (data_dir / "x_Italia.csv", "italia"),
         ]
+        if not (data_dir / "x_Italia.csv").exists():
+            raise FileNotFoundError("data/x_Italia.csv introuvable : l'invariance de l'Italie ne serait pas calculée.")
 
     features_df = load_provided_features(paths)
     merged = marqueurs_df.merge(features_df, on=["id", "source"], how="inner")
