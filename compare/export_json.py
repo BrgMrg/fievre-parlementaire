@@ -69,6 +69,14 @@ def bloc_chocs() -> tuple[list, list]:
     """Chocs (cible arousal, contrat chocs.csv) et courbes de réponse hebdomadaires correspondantes."""
     c = lire("chocs.csv")
     chocs = [] if c is None else c[["choc", "source", "t_demi", "cliquet", "contagion", "q"]].to_dict("records")
+    det = lire("chocs_detail.csv")
+    if det is not None and chocs:  # persistant : φ à sa borne (pas de retour visible en 26 semaines) → demi-vie non chiffrée
+        phi = det[det["cible"] == "arousal"].set_index(["choc", "source"])["phi"]
+        for x in chocs:
+            f = phi.get((x["choc"], x["source"]), float("nan"))
+            x["persistant"] = bool(x["t_demi"] == x["t_demi"] and f >= 0.979)
+            if x["persistant"]:
+                x["t_demi"] = None
     rep = lire("chocs_reponses.csv")
     reponses = [] if rep is None else rep[rep["cible"] == "arousal"][["choc", "source", "k", "y"]].to_dict("records")
     return chocs, reponses
@@ -106,7 +114,7 @@ def bloc_explications() -> list:
 
 
 def chiffres_provisoires(decomp: list, chocs: list) -> list:
-    """Trois chiffres clés PROVISOIRES calculés depuis les sorties (les officiels viennent de chiffres_cles.md au gel)."""
+    """Trois chiffres clés PROVISOIRES (FR + EN) calculés depuis les sorties ; les officiels viennent de chiffres_cles.md au gel."""
     out = []
     v = [d for d in decomp if d["cible"] == "valence"]
     meme = {("assemblee", "senat"), ("uk_commons", "us_congress")}
@@ -114,14 +122,17 @@ def chiffres_provisoires(decomp: list, chocs: list) -> list:
     m_meme = [abs(d["ecart"]) for d in v if (d["a"], d["b"]) in meme]
     m_mixte = [abs(d["ecart"]) for d in v if langue[d["a"]] != langue[d["b"]] and "italia" not in (d["a"], d["b"])]
     if m_meme and m_mixte:
-        out.append({"libelle": "fois plus d'écart de valence entre langues qu'au sein d'une même langue",
+        out.append({"libelle": "fois plus d'écart de valence entre deux parlements de langues différentes qu'entre deux parlements de même langue",
+                    "libelle_en": "times more valence gap between parliaments of different languages than within the same language",
                     "valeur": sum(m_mixte) / len(m_mixte) / (sum(m_meme) / len(m_meme)), "unite": "×"})
-        cs = [d for d in v if (d["a"], d["b"]) == ("us_congress", "senat")]
-        if cs:
-            out.append({"libelle": "écart-type d'écart de valence entre le Congrès et le Sénat, presque tout en « style »",
-                        "valeur": cs[0]["ecart"], "unite": "σ"})
-    sig = [c for c in chocs if c.get("q") is not None and isinstance(c["q"], float) and c["q"] < 0.10]
-    out.append({"libelle": "chocs sur 9 (COVID, Lehman) où l'arousal d'un parlement bouge significativement",
+    cs = [d for d in v if (d["a"], d["b"]) == ("us_congress", "senat")]
+    if cs:
+        out.append({"libelle": "d'écart de valence entre le Congrès et le Sénat : il vient de la manière de parler, pas du sujet",
+                    "libelle_en": "valence gap between the US Congress and the French Senate: it comes from how they speak, not what they discuss",
+                    "valeur": cs[0]["ecart"], "unite": "σ"})
+    sig = [c for c in chocs if isinstance(c.get("q"), float) and c["q"] < 0.10]
+    out.append({"libelle": f"seul couple crise × parlement sur {len(chocs)} où l'intensité émotionnelle bouge significativement",
+                "libelle_en": f"only crisis × parliament pair out of {len(chocs)} where emotional intensity moves significantly",
                 "valeur": len(sig), "unite": ""})
     return out
 
@@ -137,6 +148,7 @@ def main() -> None:
     data = {
         "meta": {"version_scores": args.version, "genere_le": datetime.now().strftime("%Y-%m-%dT%H:%M"),
                  "statut": "provisoire — chiffres officiels au gel (dim. 12h30)",
+                 "statut_en": "provisional — official figures frozen on Sunday 12:30",
                  "cible": "proxy NRC z-scoré (défi non supervisé)"},
         "chiffres_cles": chiffres_provisoires(decomp, chocs),
         "parlements": [dict(p, etiquete=False) for p in PARLEMENTS],
