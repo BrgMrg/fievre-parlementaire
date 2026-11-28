@@ -3,4 +3,5 @@ n,heure,modele,score_cv,score_lb
 2,2026-11-28 17:01,subV1_valence (Ayoub - KMeans k=4 T=1.0 sans rescale - 4/20),NA,0.04
 3,2026-11-28 17:44,subA_valence (Ayoub - V4 bayes lexique + LightGBM sans rescale - 4/20),NA,0.17
 4,2026-11-28 17:50,subB_valence (Ayoub - V4 PCA + KMeans k=64 sans rescale - 4/20),NA,0.06
-5,2026-11-28 18:50,sub5_multiview_affine_ref (Berenger/Nassim - Multi-vues Ridge + TF-IDF bilingue + ancrage NRC fiable calibre ref - 5/20),holdout_NRC_clean,PENDING
+5,2026-11-28 18:35,soumission_1.csv (Berenger - NRC brut borne [0 1] reference minimale - 5/20),NA,PENDING
+6,2026-11-28 19:00,sub5_multiview_affine_ref (Nassim/Berenger - Multi-vues Ridge + TF-IDF bilingue + ancrage NRC fiable - 6/20),holdout_NRC_clean,WAITING_SUB5
