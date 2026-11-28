@@ -1,0 +1,6 @@
+n,heure,modele,score_cv,score_lb
+1,2026-11-28 15:55,subV2_valence (Ayoub - KMeans k=12 T=0.3 + rescale),NA,0.22
+2,2026-11-28 17:01,subV1_valence (Ayoub - KMeans k=4 T=1.0 sans rescale),NA,0.04
+3,2026-11-28 17:44,subA_valence (Ayoub - V4 bayes lexique + LightGBM sans rescale),NA,0.17
+4,2026-11-28 17:50,subB_valence (Ayoub - V4 PCA + KMeans k=64 sans rescale),NA,0.06
+5,2026-11-28 18:45,sub5_multiview_affine_ref (Nassim/Ayoub - Multi-vues Ridge + TF-IDF bilingue + ancrage NRC fiable calibre ref),holdout_NRC_clean,PENDING
