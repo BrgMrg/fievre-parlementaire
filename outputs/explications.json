@@ -1,0 +1,98 @@
+[
+  {
+    "a": "assemblee",
+    "b": "senat",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre l'Assemblée nationale et le Sénat est de +0,10 écart-type ; la part liée aux sujets débattus est de +0,03 : l'essentiel tient à la manière de parler. Au sein du français, le Sénat se distingue surtout par un registre plus technique que l'Assemblée (0,81 contre 0,54 sur 3, marqueurs lus en langue d'origine). Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the French National Assembly and the French Senate is +0.10 standard deviations; the part due to the topics debated is +0.03: most of it lies in how they speak. Within French, the Senate stands out mainly through a more technical register than the Assembly (0.81 vs 0.54 out of 3, markers read in the original language). Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "senat",
+    "b": "assemblee",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre le Sénat et l'Assemblée nationale est de -0,10 écart-type ; la part liée aux sujets débattus est de -0,03 : l'essentiel tient à la manière de parler. Au sein du français, le Sénat se distingue surtout par un registre plus technique que l'Assemblée (0,81 contre 0,54 sur 3, marqueurs lus en langue d'origine). Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the French Senate and the French National Assembly is -0.10 standard deviations; the part due to the topics debated is -0.03: most of it lies in how they speak. Within French, the Senate stands out mainly through a more technical register than the Assembly (0.81 vs 0.54 out of 3, markers read in the original language). Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "uk_commons",
+    "b": "us_congress",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre la Chambre des communes et le Congrès américain est de -0,12 écart-type ; la part liée aux sujets débattus est de -0,05 : l'essentiel tient à la manière de parler. Au sein de l'anglais, le Congrès apparaît plus exclamatif que les Communes (1,26 contre 0,43 sur 3), mais ce marqueur compte aussi les formules d'adresse (« Mr. President », « Madam Speaker »), plus systématiques au Congrès : c'est autant une différence de rituel que de ton. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the UK House of Commons and the US Congress is -0.12 standard deviations; the part due to the topics debated is -0.05: most of it lies in how they speak. Within English, Congress looks more exclamatory than the Commons (1.26 vs 0.43 out of 3), but this marker also counts forms of address (“Mr. President”, “Madam Speaker”), which are more systematic in Congress: it is as much a difference of ritual as of tone. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "us_congress",
+    "b": "uk_commons",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre le Congrès américain et la Chambre des communes est de +0,12 écart-type ; la part liée aux sujets débattus est de +0,05 : l'essentiel tient à la manière de parler. Au sein de l'anglais, le Congrès apparaît plus exclamatif que les Communes (1,26 contre 0,43 sur 3), mais ce marqueur compte aussi les formules d'adresse (« Mr. President », « Madam Speaker »), plus systématiques au Congrès : c'est autant une différence de rituel que de ton. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the US Congress and the UK House of Commons is +0.12 standard deviations; the part due to the topics debated is +0.05: most of it lies in how they speak. Within English, Congress looks more exclamatory than the Commons (1.26 vs 0.43 out of 3), but this marker also counts forms of address (“Mr. President”, “Madam Speaker”), which are more systematic in Congress: it is as much a difference of ritual as of tone. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "uk_commons",
+    "b": "assemblee",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre la Chambre des communes et l'Assemblée nationale est de +0,31 écart-type ; la part liée aux sujets débattus est de -0,05 : l'essentiel tient à la manière de parler. Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the UK House of Commons and the French National Assembly is +0.31 standard deviations; the part due to the topics debated is -0.05: most of it lies in how they speak. Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "assemblee",
+    "b": "uk_commons",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre l'Assemblée nationale et la Chambre des communes est de -0,31 écart-type ; la part liée aux sujets débattus est de +0,05 : l'essentiel tient à la manière de parler. Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the French National Assembly and the UK House of Commons is -0.31 standard deviations; the part due to the topics debated is +0.05: most of it lies in how they speak. Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "us_congress",
+    "b": "assemblee",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre le Congrès américain et l'Assemblée nationale est de +0,44 écart-type ; la part liée aux sujets débattus est de -0,09 : l'essentiel tient à la manière de parler. Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the US Congress and the French National Assembly is +0.44 standard deviations; the part due to the topics debated is -0.09: most of it lies in how they speak. Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "assemblee",
+    "b": "us_congress",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre l'Assemblée nationale et le Congrès américain est de -0,44 écart-type ; la part liée aux sujets débattus est de +0,09 : l'essentiel tient à la manière de parler. Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the French National Assembly and the US Congress is -0.44 standard deviations; the part due to the topics debated is +0.09: most of it lies in how they speak. Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "uk_commons",
+    "b": "senat",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre la Chambre des communes et le Sénat est de +0,42 écart-type ; la part liée aux sujets débattus est de -0,01 : l'essentiel tient à la manière de parler. Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the UK House of Commons and the French Senate is +0.42 standard deviations; the part due to the topics debated is -0.01: most of it lies in how they speak. Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "senat",
+    "b": "uk_commons",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre le Sénat et la Chambre des communes est de -0,42 écart-type ; la part liée aux sujets débattus est de +0,01 : l'essentiel tient à la manière de parler. Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the French Senate and the UK House of Commons is -0.42 standard deviations; the part due to the topics debated is +0.01: most of it lies in how they speak. Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "us_congress",
+    "b": "senat",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre le Congrès américain et le Sénat est de +0,54 écart-type ; la part liée aux sujets débattus est de -0,09 : l'essentiel tient à la manière de parler. Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the US Congress and the French Senate is +0.54 standard deviations; the part due to the topics debated is -0.09: most of it lies in how they speak. Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "senat",
+    "b": "us_congress",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre le Sénat et le Congrès américain est de -0,54 écart-type ; la part liée aux sujets débattus est de +0,09 : l'essentiel tient à la manière de parler. Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the French Senate and the US Congress is -0.54 standard deviations; the part due to the topics debated is +0.09: most of it lies in how they speak. Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "assemblee",
+    "b": "italia",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre l'Assemblée nationale et la Chambre des députés italienne est de -0,30 écart-type ; la part liée aux sujets débattus est de +0,01 : l'essentiel tient à la manière de parler. Les deux parlements sont mesurés sur une traduction anglaise, mais depuis deux langues différentes ; l'effet de la traduction peut donc différer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the French National Assembly and the Italian Chamber of Deputies is -0.30 standard deviations; the part due to the topics debated is +0.01: most of it lies in how they speak. Both parliaments are measured on an English translation, but from two different languages, so the translation effect may differ. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "italia",
+    "b": "assemblee",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre la Chambre des députés italienne et l'Assemblée nationale est de +0,30 écart-type ; la part liée aux sujets débattus est de -0,01 : l'essentiel tient à la manière de parler. Les deux parlements sont mesurés sur une traduction anglaise, mais depuis deux langues différentes ; l'effet de la traduction peut donc différer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the Italian Chamber of Deputies and the French National Assembly is +0.30 standard deviations; the part due to the topics debated is -0.01: most of it lies in how they speak. Both parliaments are measured on an English translation, but from two different languages, so the translation effect may differ. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "uk_commons",
+    "b": "italia",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre la Chambre des communes et la Chambre des députés italienne est négligeable (+0,02 écart-type). Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the UK House of Commons and the Italian Chamber of Deputies is negligible (+0.02 standard deviations). Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  },
+  {
+    "a": "italia",
+    "b": "uk_commons",
+    "texte": "Sur le score proxy d'émotion (lexique NRC), l'écart de valence entre la Chambre des députés italienne et la Chambre des communes est négligeable (-0,02 écart-type). Attention : ce score est calculé sur une traduction anglaise pour l'un des deux parlements et sur le texte natif pour l'autre ; l'écart mêle donc style parlementaire et effet de la traduction, que nos données ne permettent pas encore de séparer. Résultats agrégés et expérimentaux, qui ne décrivent aucun comportement individuel.",
+    "texte_en": "On the proxy emotion score (NRC lexicon), the valence gap between the Italian Chamber of Deputies and the UK House of Commons is negligible (-0.02 standard deviations). Caution: this score is computed on an English translation for one parliament and on the native text for the other, so the gap mixes parliamentary style with a translation effect that our data cannot yet separate. Aggregate, experimental results that describe no individual behaviour."
+  }
+]
