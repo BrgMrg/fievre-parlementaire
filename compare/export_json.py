@@ -98,13 +98,31 @@ def bloc_transfert() -> list:
 
 
 def bloc_profils() -> list:
-    """Profil rhétorique moyen par parlement à partir de marqueurs.parquet (Nassim) si disponible."""
-    m = lire("marqueurs.parquet")
-    if m is None:
+    """Profil rhétorique moyen par parlement (Nassim) : outputs/profils.csv, sinon marqueurs.parquet.
+
+    Les marqueurs sont normalisés par rangs DANS chaque langue : le champ 'langue' permet au site de ne
+    comparer deux profils que s'ils sont de même langue.
+    """
+    langue = {p["id"]: p["langue"] for p in PARLEMENTS}
+    p = lire("profils.csv")
+    if p is None:
+        m = lire("marqueurs.parquet")
+        if m is None:
+            return []
+        cols = [c for c in MARQUEURS if c in m.columns]
+        p = m.groupby("source")[cols].mean().reset_index().melt(id_vars="source", var_name="marqueur", value_name="valeur")
+    return [{"source": r.source, "marqueur": r.marqueur, "valeur": float(r.valeur), "langue": langue.get(r.source)}
+            for r in p.itertuples()]
+
+
+def bloc_invariance() -> list:
+    """Validité convergente (Nassim) : corrélation, par parlement, entre marqueurs natifs et score NRC fourni."""
+    inv = lire("invariance.csv")
+    if inv is None:
         return []
-    cols = [c for c in MARQUEURS if c in m.columns]
-    moy = m.groupby("source")[cols].mean()
-    return [{"source": s, "marqueur": k, "valeur": float(moy.loc[s, k])} for s in moy.index for k in cols]
+    inv = inv.rename(columns={"pearson_r": "r", "spearman_rho": "rho"})
+    cols = [c for c in ["source", "mesure_native", "mesure_traduite", "r", "rho", "n_discours"] if c in inv.columns]
+    return inv[cols].to_dict("records")
 
 
 def bloc_explications() -> list:
@@ -156,6 +174,7 @@ def main() -> None:
         "transfert": bloc_transfert(),
         "decomposition": decomp,
         "profils": bloc_profils(),
+        "invariance": bloc_invariance(),
         "chocs": chocs,
         "reponses": reponses,
         "explications": bloc_explications(),
