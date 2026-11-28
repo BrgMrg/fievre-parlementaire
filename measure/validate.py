@@ -73,7 +73,7 @@ def run_validation(n_perturbations: int = 5, drop_ratio: float = 0.20) -> None:
     df = load_split_texts(sample_path)
     # sample_x_test.csv ne contient que les 4 parlements du train : sans échantillon italien,
     # validation_icc.csv n'a aucune ligne « it » et export_json écarte tous les profils de l'Italie.
-    italia = echantillon_italie(data_dir / "x_Italia.csv", n=max(1, len(df) // max(1, df["source"].nunique())), rng=rng)
+    italia = echantillon_italie(data_dir / "x_Italia.csv", n=max(1, len(df) // max(1, df["source"].nunique())), rng=np.random.default_rng(SEED + 1))  # tirage à part : ICC fr/en inchangés
     if italia is not None:
         df = pd.concat([df, italia], ignore_index=True)
     df["lang"] = df["source"].map(SOURCE_TO_LANG)

@@ -19,11 +19,12 @@ python -m compare.oaxaca --paire senat,italia
 python -m compare.oaxaca --paire us_congress,italia
 python -m compare.explications   # à relire par un humain avant publication
 
-echo "== 2/3 Marqueurs, validation, profils et invariance (avec l'italien)"
-python -m measure.score_unsupervised
-python -m measure.validate
-python -m measure.export_profils
-python -m measure.invariance
+echo "== 2/3 Validation, profils et invariance de l'Italie"
+# Profils et invariance publiés = mode échantillon (~2 500 discours par parlement) : l'Italie est ajoutée
+# sur un échantillon italien de même taille, sans recalculer les autres parlements.
+python -m measure.validate            # ICC fr, en (inchangés) et it
+python -m measure.completer_italie
+rm -f outputs/validation_humaine.csv  # extraits de discours : jamais commités
 
 echo "== 3/3 Export"
 python -m compare.export_json --version "$VERSION"

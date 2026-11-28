@@ -31,3 +31,11 @@ uk_commons,italia,valence_z_proxy_nrc,0.018,-0.111,0.13,0.007,-0.059,-0.022,0.11
 uk_commons,italia,valence_brut_proxy_nrc,0.001,-0.007,0.008,0.0,-0.004,-0.001,0.007,0.009
 uk_commons,italia,arousal_z_proxy_nrc,-0.086,0.048,-0.133,0.017,0.016,0.023,-0.146,-0.121
 uk_commons,italia,arousal_brut_proxy_nrc,-0.005,0.003,-0.007,0.001,0.001,0.001,-0.008,-0.007
+senat,italia,valence_z_proxy_nrc,-0.401,-0.044,-0.358,0.007,0.004,-0.046,-0.375,-0.341
+senat,italia,valence_brut_proxy_nrc,-0.025,-0.003,-0.023,0.0,0.0,-0.003,-0.024,-0.022
+senat,italia,arousal_z_proxy_nrc,-0.32,0.058,-0.378,0.002,0.006,0.049,-0.394,-0.361
+senat,italia,arousal_brut_proxy_nrc,-0.018,0.003,-0.021,0.0,0.0,0.003,-0.022,-0.02
+us_congress,italia,valence_z_proxy_nrc,0.14,-0.031,0.171,0.007,-0.041,-0.001,0.149,0.19
+us_congress,italia,valence_brut_proxy_nrc,0.009,-0.002,0.011,0.0,-0.003,-0.0,0.01,0.012
+us_congress,italia,arousal_z_proxy_nrc,-0.034,0.136,-0.17,0.023,0.043,0.034,-0.187,-0.156
+us_congress,italia,arousal_brut_proxy_nrc,-0.002,0.008,-0.01,0.001,0.002,0.002,-0.011,-0.009
