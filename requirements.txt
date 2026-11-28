@@ -1,0 +1,14 @@
+pandas
+pyarrow
+numpy
+scikit-learn
+lightgbm
+catboost
+optuna
+scipy
+statsmodels
+matplotlib
+anthropic
+joblib
+python-dotenv
+pingouin

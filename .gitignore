@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Hi!ckathon ---
+data/
+.env
+models/*.joblib
+outputs/oof/
+outputs/test/
+*.parquet
+outputs/annotations.jsonl
