@@ -1,0 +1,10 @@
+choc,source,t_demi,t_demi_ic,cliquet,contagion,q
+covid,italia,,,,,0.434
+covid,us_congress,,,,,0.434
+covid,assemblee,34.31,[2.0; 34.3],0.371,-2.455,0.018
+covid,senat,,,,,0.839
+lehman,assemblee,,,,,0.179
+lehman,senat,,,,,0.601
+lehman,uk_commons,,,,,0.601
+lehman,us_congress,,,,0.424,0.434
+lehman,italia,,,,-0.658,0.552

@@ -1,0 +1,163 @@
+# The present code is developed during a contest called « HI!CKATHON » organized at the request of
+# HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center
+# License: LGPL v3
+"""Assemble outputs/data.json pour le site (fievre-atlas), au schéma de la fiche (section 4).
+
+Uniquement des agrégats : aucun texte, aucun identifiant de discours, aucun nom de personne.
+Lit ce qui existe dans outputs/ ; un fichier absent donne une liste vide (le site affiche « indisponible »).
+Valeurs arrondies à 3 décimales, NaN → null, fichier < 2 Mo.
+
+Lancement depuis la racine : python -m compare.export_json [--version v1]
+"""
+import argparse
+import json
+import math
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+
+OUT = Path("outputs")
+MAX_OCTETS = 2_000_000
+
+PARLEMENTS = [
+    {"id": "assemblee", "nom": "Assemblée nationale", "pays": "France", "langue": "fr", "periode": "2007–2024"},
+    {"id": "senat", "nom": "Sénat", "pays": "France", "langue": "fr", "periode": "1996–2026"},
+    {"id": "uk_commons", "nom": "Chambre des communes", "pays": "Royaume-Uni", "langue": "en", "periode": "1988–2019"},
+    {"id": "us_congress", "nom": "Congrès des États-Unis", "pays": "États-Unis", "langue": "en", "periode": "1994–2024"},
+    {"id": "italia", "nom": "Chambre des députés", "pays": "Italie", "langue": "it", "periode": "2006–2022"},
+]
+MARQUEURS = ["indignation", "attaque", "ironie", "alarme", "solennite", "empathie",
+             "enthousiasme", "exclamatif", "appel_peuple", "technique"]
+
+
+def propre(v):
+    """Arrondit à 3 décimales et remplace NaN/inf par None, récursivement."""
+    if isinstance(v, dict):
+        return {k: propre(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [propre(x) for x in v]
+    if hasattr(v, "item"):
+        v = v.item()
+    if isinstance(v, float):
+        return None if not math.isfinite(v) else round(v, 3)
+    return v
+
+
+def lire(nom: str) -> pd.DataFrame | None:
+    """Lit un fichier de outputs/ s'il existe (csv ou parquet), sinon None."""
+    p = OUT / nom
+    if not p.exists():
+        print(f"  absent : {p} → liste vide")
+        return None
+    return pd.read_parquet(p) if p.suffix == ".parquet" else pd.read_csv(p)
+
+
+def bloc_decomposition() -> list:
+    """Décomposition z-scorée (une ligne par paire × cible), cible renommée en 'valence' / 'arousal'."""
+    d = lire("decomposition.csv")
+    if d is None:
+        return []
+    d = d[d["cible"].str.contains("_z")].copy()
+    d["cible"] = d["cible"].str.split("_").str[0]
+    return [{"a": r.a, "b": r.b, "cible": r.cible, "ecart": r.ecart, "composition": r.composition, "style": r.style,
+             "detail": {"themes": r.detail_themes, "longueur": r.detail_longueur, "structure": r.detail_structure},
+             "ic": [r.ic_bas, r.ic_haut]} for r in d.itertuples()]
+
+
+def bloc_chocs() -> tuple[list, list]:
+    """Chocs (cible arousal, contrat chocs.csv) et courbes de réponse hebdomadaires correspondantes."""
+    c = lire("chocs.csv")
+    chocs = [] if c is None else c[["choc", "source", "t_demi", "cliquet", "contagion", "q"]].to_dict("records")
+    rep = lire("chocs_reponses.csv")
+    reponses = [] if rep is None else rep[rep["cible"] == "arousal"][["choc", "source", "k", "y"]].to_dict("records")
+    return chocs, reponses
+
+
+def bloc_audit() -> list:
+    """Audit de comparabilité famille × source."""
+    a = lire("audit.csv")
+    return [] if a is None else a[["famille", "source", "part_zeros", "langue_de_calcul", "moyenne", "ecart_type"]].to_dict("records")
+
+
+def bloc_transfert() -> list:
+    """Transfert / invariance (Nassim) si disponible."""
+    t = lire("transfert.csv")
+    if t is None:
+        return []
+    cols = [c for c in ["train", "test", "cible", "variante", "taux", "score"] if c in t.columns]
+    return t[cols].to_dict("records")
+
+
+def bloc_profils() -> list:
+    """Profil rhétorique moyen par parlement à partir de marqueurs.parquet (Nassim) si disponible."""
+    m = lire("marqueurs.parquet")
+    if m is None:
+        return []
+    cols = [c for c in MARQUEURS if c in m.columns]
+    moy = m.groupby("source")[cols].mean()
+    return [{"source": s, "marqueur": k, "valeur": float(moy.loc[s, k])} for s in moy.index for k in cols]
+
+
+def bloc_explications() -> list:
+    """Explications pré-calculées (relues par un humain) si outputs/explications.json existe."""
+    p = OUT / "explications.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
+def chiffres_provisoires(decomp: list, chocs: list) -> list:
+    """Trois chiffres clés PROVISOIRES calculés depuis les sorties (les officiels viennent de chiffres_cles.md au gel)."""
+    out = []
+    v = [d for d in decomp if d["cible"] == "valence"]
+    meme = {("assemblee", "senat"), ("uk_commons", "us_congress")}
+    langue = {p["id"]: p["langue"] for p in PARLEMENTS}
+    m_meme = [abs(d["ecart"]) for d in v if (d["a"], d["b"]) in meme]
+    m_mixte = [abs(d["ecart"]) for d in v if langue[d["a"]] != langue[d["b"]] and "italia" not in (d["a"], d["b"])]
+    if m_meme and m_mixte:
+        out.append({"libelle": "fois plus d'écart de valence entre langues qu'au sein d'une même langue",
+                    "valeur": sum(m_mixte) / len(m_mixte) / (sum(m_meme) / len(m_meme)), "unite": "×"})
+        cs = [d for d in v if (d["a"], d["b"]) == ("us_congress", "senat")]
+        if cs:
+            out.append({"libelle": "écart-type d'écart de valence entre le Congrès et le Sénat, presque tout en « style »",
+                        "valeur": cs[0]["ecart"], "unite": "σ"})
+    sig = [c for c in chocs if c.get("q") is not None and isinstance(c["q"], float) and c["q"] < 0.10]
+    out.append({"libelle": "chocs sur 9 (COVID, Lehman) où l'arousal d'un parlement bouge significativement",
+                "valeur": len(sig), "unite": ""})
+    return out
+
+
+def main() -> None:
+    """Assemble et écrit outputs/data.json."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version", default="v0-proxy-nrc")
+    args = ap.parse_args()
+
+    decomp = bloc_decomposition()
+    chocs, reponses = bloc_chocs()
+    data = {
+        "meta": {"version_scores": args.version, "genere_le": datetime.now().strftime("%Y-%m-%dT%H:%M"),
+                 "statut": "provisoire — chiffres officiels au gel (dim. 12h30)",
+                 "cible": "proxy NRC z-scoré (défi non supervisé)"},
+        "chiffres_cles": chiffres_provisoires(decomp, chocs),
+        "parlements": [dict(p, etiquete=False) for p in PARLEMENTS],
+        "audit": bloc_audit(),
+        "transfert": bloc_transfert(),
+        "decomposition": decomp,
+        "profils": bloc_profils(),
+        "chocs": chocs,
+        "reponses": reponses,
+        "explications": bloc_explications(),
+    }
+    texte = json.dumps(propre(data), ensure_ascii=False, separators=(",", ":"))
+    assert len(texte.encode()) < MAX_OCTETS, "data.json dépasse 2 Mo"
+    (OUT / "data.json").write_text(texte, encoding="utf-8")
+    print(f"Écrit : outputs/data.json ({len(texte.encode()) / 1000:.0f} Ko)")
+    for k, v in data.items():
+        if isinstance(v, list):
+            print(f"  {k:14s} {len(v)} éléments")
+    for c in data["chiffres_cles"]:
+        print("  chiffre clé :", propre(c))
+
+
+if __name__ == "__main__":
+    main()
