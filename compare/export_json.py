@@ -19,6 +19,7 @@ import pandas as pd
 
 OUT = Path("outputs")
 MAX_OCTETS = 2_000_000
+COUVERTURE_MIN = 0.05
 
 PARLEMENTS = [
     {"id": "assemblee", "nom": "Assemblée nationale", "pays": "France", "langue": "fr", "periode": "2007–2024"},
@@ -111,7 +112,15 @@ def bloc_profils() -> list:
             return []
         cols = [c for c in MARQUEURS if c in m.columns]
         p = m.groupby("source")[cols].mean().reset_index().melt(id_vars="source", var_name="marqueur", value_name="valeur")
-    return [{"source": r.source, "marqueur": r.marqueur, "valeur": float(r.valeur), "langue": langue.get(r.source)}
+    p = p.assign(langue=p["source"].map(langue))
+    icc = lire("validation_icc.csv")
+    if icc is not None:  # même règle que l'article (III.2) : ICC ≥ 0,50 et couverture ≥ 5 %
+        ok = icc[(icc["icc_2_1"] >= 0.50) & (icc["couverture_non_nulle"] >= COUVERTURE_MIN)]
+        retenus = set(zip(ok["lang"], ok["marqueur"]))
+        avant = len(p)
+        p = p[[(l, m) in retenus for l, m in zip(p["langue"], p["marqueur"])]]
+        print(f"  profils : {len(p)}/{avant} lignes gardées (marqueurs validés dans leur langue)")
+    return [{"source": r.source, "marqueur": r.marqueur, "valeur": float(r.valeur), "langue": r.langue}
             for r in p.itertuples()]
 
 
