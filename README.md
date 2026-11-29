@@ -3,7 +3,7 @@
 **Mesurer et comparer l'émotion parlementaire sans se perdre dans la traduction**
 Hi!ckathon #7 · Hi! PARIS · « IA & démocratie » · équipe Ayoub, Bérenger, Clément, Nassim
 
-Site : https://brgmrg.github.io/fievre-parlementaire/
+Site : https://clement270.github.io/fievre-atlas/
 
 ## La question
 À sujet égal, certains parlements sont-ils plus émotionnels que d'autres ? Et si oui, l'écart tient-il au contexte (institution, période, crise) ou à la façon de parler ?
@@ -38,7 +38,8 @@ Les données du concours ne sont pas publiées : placer les fichiers fournis dan
 
 ## Tâche 1 : inférence
 ```bash
-python -m task1.run_task1 --entree data/sample_x_test.csv
+python -m task1.run_task1 entrainer --train data/x_train_final.csv   # une fois : écrit models/kmeans_checkpoint.joblib
+python -m task1.run_task1 predire --entree data/sample_x_test.csv --sortie outputs/predictions.csv
 ```
 Sur CPU, sans réseau, en quelques secondes pour 10 000 discours.
 

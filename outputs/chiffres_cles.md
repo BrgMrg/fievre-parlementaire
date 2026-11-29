@@ -36,10 +36,5 @@ n ≈ 2 500 | La validation de la mesure native porte sur environ 2 500 discours
 −0,20 σ | Avec le COVID, l'arousal de l'Assemblée baisse de 0,20 σ (q = 0,018 ; placebo un an plus tôt : 0,00), sans retour en 26 semaines. | outputs/chocs_detail.csv | 2026-11-29 12:05
 
 ## Tâche 1
-0,44 | CCC de 0,44 en valence sur le leaderboard (Ridge TF-IDF sur pseudo-étiquette NRC + négation et cadrage natif, recalé). | HFactory, Test Submission 16 (tentative16_valence.csv, 29/11 11:33) | 2026-11-29 13:20
-0,29 | CCC de 0,29 en arousal sur le leaderboard (Ridge élève, recalé). | HFactory, soumission arousal de Nassim [nom du fichier à compléter] | 2026-11-29 13:20
-0,27 → 0,41 | Le recalage seul (moyenne et écart-type de la cible estimés par sondes du leaderboard, procédure confirmée avec le mentor) fait passer le NRC valence de 0,27 à 0,41. | HFactory (Clément) | 2026-11-29 13:20
-0,04 / 0,06 / 0,17 | Sans recalage, les approches par regroupement ou lissage s'effondrent (CCC de 0,04, 0,06 et 0,17 en valence) : le CCC punit le resserrement des prédictions. | outputs/leaderboard_log.csv (lignes 2 à 4) | 2026-11-29 13:20
-
-## Méthode
-50 000 | Décomposition sur 50 000 discours par parlement, IC à 95 % par 200 tirages bootstrap par grappes de séances. | compare/oaxaca.py | 2026-11-29 12:05
+0,45 | CCC de 0,45 en valence sur le leaderboard (mélange à parts égales : Ridge TF-IDF sur pseudo-étiquette NRC + négation et cadrage natif, et Ridge entraîné sur le train ; recalé). | HFactory, Test Submission 17 (tentative17_valence.csv, 29/11 13:20) | 2026-11-29 15:15
+0,29 | CCC de 0,29 en arousal sur le leaderboard (Ridge entraîné sur le train, sans colonnes nrc_/ctx_, recalé). | HFactory, Test Submission 15 (arousal_ridge_v2_legal.csv, 29/11 14:45) | 2026-11-29 15:15

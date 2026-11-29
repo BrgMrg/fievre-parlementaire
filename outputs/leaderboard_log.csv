@@ -3,5 +3,7 @@ n,heure,cible,modele,score_cv,score_lb
 2,2026-11-28 17:01,valence,subV1_valence (Ayoub - KMeans k=4 T=1.0 sans rescale),NA,0.04
 3,2026-11-28 17:44,valence,subA_valence (Ayoub - V4 bayes lexique + LightGBM sans rescale),NA,0.17
 4,2026-11-28 17:50,valence,subB_valence (Ayoub - V4 PCA + KMeans k=64 sans rescale),NA,0.06
-5,2026-11-28 18:35,both,soumission_1.csv (Berenger - NRC brut borne [0 1] reference minimale),NA,PENDING
-6,2026-11-28 19:00,both,sub5_multiview_affine_ref.csv (Nassim/Berenger - Multi-vues Ridge + TF-IDF bilingue calibre sur NRC brut test),holdout_NRC_clean,WAITING_SUB5
+5,2026-11-29 11:33,valence,tentative16_valence (Clément - Ridge TF-IDF sur pseudo-étiquette NRC + négation + cadrage natif + recalage),NA,0.44
+6,2026-11-29 11:48,arousal,arousal_ridge_sans_nrc (Nassim - Ridge entraîné sur le train sans nrc_/ctx_ + recalage),NA,0.29
+7,2026-11-29 13:20,valence,tentative17_valence (Clément + Nassim - mélange à parts égales T16 + Ridge valence entraîné sur le train),NA,0.45
+8,2026-11-29 14:45,arousal,arousal_ridge_v2_legal (Nassim - Ridge entraîné sur le train + recalage),NA,0.29
