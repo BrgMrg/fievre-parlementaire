@@ -233,3 +233,5 @@ outputs/annotations.jsonl
 .venv/
 .DS_Store
 data/cache/
+
+!models/arousal_ridge.joblib
