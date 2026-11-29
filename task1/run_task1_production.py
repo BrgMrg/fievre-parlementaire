@@ -1,3 +1,7 @@
+# The present code is developed during a contest called « HI!CKATHON » organized at the request of
+# HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center
+# License: LGPL v3
+
 import os
 import numpy as np
 import pandas as pd
@@ -70,8 +74,8 @@ def predict_arousal(input_path: str, output_path: str) -> None:
 
 if __name__ == "__main__":
     # Simulation d'un appel autonome
-    entree = "/content/x_test_final.csv" if os.path.exists("/content/x_test_final.csv") else "/content/sample_data/x_test_final.csv"
-    sortie = "submission_arousal_production.csv"
+    entree = "data/x_test_final.csv"
+    sortie = "outputs/predictions_arousal.csv"
     if os.path.exists(entree):
         predict_arousal(entree, sortie)
     else:

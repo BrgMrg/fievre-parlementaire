@@ -235,3 +235,11 @@ outputs/annotations.jsonl
 data/cache/
 
 !models/arousal_ridge.joblib
+Claude outputs/
+outputs/validation_humaine.csv
+outputs/soumission_*.csv
+models/seance_ctx.npz
+*.ipynb_checkpoints
+fievre-atlas/
+outputs/*_log.txt
+outputs/sub_ctx_*.csv
