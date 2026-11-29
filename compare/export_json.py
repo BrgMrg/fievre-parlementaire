@@ -192,6 +192,10 @@ def main() -> None:
     assert len(texte.encode()) < MAX_OCTETS, "data.json dépasse 2 Mo"
     (OUT / "data.json").write_text(texte, encoding="utf-8")
     print(f"Écrit : outputs/data.json ({len(texte.encode()) / 1000:.0f} Ko)")
+    site = Path("docs")
+    if site.is_dir():  # le site (GitHub Pages, dossier docs/) lit la même version
+        (site / "data.json").write_text(texte, encoding="utf-8")
+        print("Écrit : docs/data.json (site)")
     for k, v in data.items():
         if isinstance(v, list):
             print(f"  {k:14s} {len(v)} éléments")

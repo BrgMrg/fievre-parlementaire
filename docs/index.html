@@ -1,0 +1,992 @@
+<!doctype html>
+<!--
+The present code is developed during a contest called « HI!CKATHON » organized at the request of
+HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center
+License: LGPL v3
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinq parlements, une même fièvre ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<!-- Plotly (paquet « cartesian » : barres, cartes de chaleur, courbes) hébergé avec le site ; cdnjs en secours. -->
+<script src="plotly-cartesian.min.js"></script>
+<script>window.Plotly || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script>');</script>
+<style>
+:root {
+  --bg: #0b0e14; --surface: #121722; --ink: #e7ecf5; --muted: #8a94a8; --line: #222a39;
+  --accent: #ff5c5c; --sujet: #4cc2ff; --style: #ffb547; --a: #4cc2ff; --b: #ff5c5c; --gris: #4a5468;
+  --banner: rgba(255,181,71,.08); --banner-ink: #ffb547; --ok: #3ee08f; --radius: 14px; color-scheme: dark;
+  --font-ui: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font-ui); }
+a { color: inherit; }
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; gap: 16px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; text-decoration: none; white-space: nowrap; }
+.brand::before { content: "● "; color: var(--accent); }
+.nav { display: flex; gap: 14px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { text-decoration: none; color: var(--muted); font-size: 14px; white-space: nowrap; padding: 4px 0; }
+.nav a:hover, .nav a.active { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.lang-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px;
+  padding: 4px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.spacer { height: 52px; }
+.banner { background: var(--banner); color: var(--banner-ink); text-align: center; padding: 8px 16px; font-size: 14px; }
+main { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.08; margin: 8px 0 16px; letter-spacing: -0.02em; }
+h2 { font-size: 28px; margin: 0 0 8px; }
+h3 { font-size: 16px; margin: 0 0 8px; }
+.kicker { color: var(--accent); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; margin: 0; }
+.question { font-size: 22px; max-width: 720px; }
+.lead, .hint { color: var(--muted); }
+.hint { font-size: 13px; margin-top: 0; }
+.note { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 10px 14px; color: var(--muted); font-size: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 32px 0; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.kpi .val { font-size: 36px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.kpi .unit { font-size: 20px; margin-left: 4px; }
+.kpi .lib { color: var(--muted); font-size: 14px; }
+.cta { display: inline-block; background: var(--ink); color: var(--bg); text-decoration: none; padding: 10px 18px; border-radius: 999px; font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 20px 0; }
+.controls label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 4px; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 200px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card.grise .chart { opacity: .45; filter: grayscale(1); }
+.sentence { font-size: 18px; margin: 4px 0 8px; }
+.sentence b.sujet { color: var(--sujet); }
+.sentence b.style { color: var(--style); }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; margin-left: 8px; vertical-align: middle;
+  border: 1px solid var(--muted); color: var(--muted); }
+.chart { width: 100%; height: 240px; }
+.chart-sm { height: 220px; }
+.chart-lg { height: 360px; }
+.soon { display: inline-block; border: 1px dashed var(--line); border-radius: 999px; padding: 4px 14px; color: var(--muted); }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.t th, table.t td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--line); }
+table.t td.num, table.t th.num { text-align: right; }
+.ns { color: var(--muted); }
+.sig { color: var(--ok); font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+ul.limits { padding-left: 20px; }
+ul.limits li { margin: 6px 0; }
+.footer { max-width: 1080px; margin: 0 auto; padding: 24px; color: var(--muted); font-size: 13px; }
+/* ---------- Habillage « salle de contrôle » ---------- */
+body { background: radial-gradient(1200px 600px at 80% -10%, rgba(255,92,92,.12), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(76,194,255,.10), transparent 60%), var(--bg); background-attachment: fixed; }
+.topbar { background: rgba(11,14,20,.7); backdrop-filter: blur(12px); }
+.brand::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255,92,92,.2), 0 0 14px var(--accent); margin-right: 10px; animation: pouls 1.6s ease-in-out infinite; }
+@keyframes pouls { 50% { box-shadow: 0 0 0 8px rgba(255,92,92,0), 0 0 22px var(--accent); } }
+.lang-btn { font-family: var(--font-mono); }
+.banner { background: rgba(255,181,71,.08); color: var(--style); border-block: 1px solid rgba(255,181,71,.2); font-family:var(--font-mono); font-size: 12px; }
+#accueil { position: relative; padding: 88px 0 72px; }
+#accueil h1 { font-size: clamp(40px, 7vw, 80px); font-weight: 700; letter-spacing: -0.04em; background: linear-gradient(90deg, #fff 30%, #ff8f8f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kicker { font-family:var(--font-mono); color: var(--sujet); }
+.kicker::before { content:"> "; }
+.kpi { background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01)); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.kpi::before { content:""; position:absolute; inset:0 0 auto 0; height:2px; background: linear-gradient(90deg, var(--sujet), var(--accent)); }
+.kpi .val { font-family:var(--font-mono); font-size: 44px; color: var(--ink); text-shadow: 0 0 24px rgba(255,92,92,.45); }
+.kpi .unit { color: var(--accent); }
+.cta { background: var(--accent); color: #0b0e14; box-shadow: 0 0 24px rgba(255,92,92,.45); }
+section { border-color: var(--line); }
+section:not(#accueil) > h2 { font-size: 30px; letter-spacing: -0.02em; }
+.card { background: rgba(18,23,34,.62); backdrop-filter: blur(2px); }
+.card h3 { font-family:var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+select { background: #0f131c; border-color: var(--line); border-radius: 10px; }
+.controls { background: rgba(18,23,34,.62); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+table.t, .hint, #meta-line { font-family:var(--font-mono); }
+.sig { text-shadow: 0 0 10px rgba(62,224,143,.5); }
+.soon { font-family:var(--font-mono); font-size: 13px; }
+.soon::before { content:"◌ "; color: var(--style); }
+@media (max-width:700px){ .controls { padding: 10px; } }
+#code-link { overflow-wrap: anywhere; }
+/* ---------- Lecture ---------- */
+.conclusion { max-width: 760px; font-size: 18px; line-height: 1.6; color: var(--ink); border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; margin: 20px 0 0; }
+.conclusion b { color: var(--style); font-weight: 600; }
+.share-btn { align-self: end; margin-left: auto; font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+.share-btn:hover { border-color: var(--sujet); color: var(--sujet); }
+.pistes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.pistes button { font: inherit; font-size: 13px; color: var(--sujet); background: rgba(76,194,255,.08); border: 1px solid rgba(76,194,255,.35); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.pistes button:hover { background: rgba(76,194,255,.18); }
+.hint a { color: var(--sujet); }
+dl.lexique { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 8px 0 24px; font-size: 14px; }
+dl.lexique dt { font-family: var(--font-mono); color: var(--style); }
+dl.lexique dd { margin: 0; color: var(--muted); }
+@media (max-width: 700px) { dl.lexique { grid-template-columns: 1fr; gap: 2px; } dl.lexique dd { margin-bottom: 8px; } .share-btn { margin-left: 0; } .conclusion { font-size: 16px; } }
+/* ---------- Carte du monde en arrière-plan ---------- */
+.carte { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.carte svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.carte image { opacity: .85; }
+#carte-arc { fill: none; stroke: var(--accent); stroke-linecap: round; opacity: .75; animation: flux 1.2s linear infinite; }
+@keyframes flux { to { stroke-dashoffset: calc(var(--pas) * -1); } }
+.pt .coeur { fill: var(--accent); opacity: .5; transition: opacity .3s; }
+.pt .halo { fill: var(--accent); opacity: 0; transition: opacity .3s; }
+.pt .onde { fill: none; stroke: var(--accent); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.pt text { fill: var(--ink); opacity: 0; font-family: var(--font-mono); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; transition: opacity .3s;
+  paint-order: stroke; stroke: var(--bg); stroke-linejoin: round; }
+.pt.on .coeur { opacity: 1; filter: drop-shadow(0 0 6px var(--accent)); }
+.pt.on .halo { opacity: .25; }
+.pt.on .onde { animation: onde 2s ease-out infinite; }
+.pt.on text { opacity: .95; }
+@keyframes onde { from { transform: scale(1); opacity: .9; } to { transform: scale(4.5); opacity: 0; } }
+@media (max-width: 700px) { .pt text { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pt.on .onde, #carte-arc { animation: none; } }
+/* Sections encore vides : compactes */
+#invariance:has(#chart-inv > .soon), #pourquoi:has(#pourquoi-texte > .soon) { padding: 32px 0; }
+@media (max-width: 700px) {
+  .topbar { padding: 8px 16px; gap: 10px; }
+  .brand { display: none; }
+  .spacer { height: 46px; }
+  main { padding: 0 16px; }
+  section { padding: 40px 0; }
+  .question { font-size: 18px; }
+  .kpis, .grid { grid-template-columns: 1fr; }
+  .controls { flex-direction: column; align-items: stretch; }
+  select { min-width: 0; width: 100%; }
+  .chart { height: 260px; }
+  .chart-lg { height: 400px; }
+}
+</style>
+</head>
+<body>
+<div class="carte" aria-hidden="true">
+  <svg id="carte" viewBox="110 48 360 92" preserveAspectRatio="xMidYMid meet">
+    <image href="carte-monde.svg" x="0" y="0" width="720" height="360"/>
+    <path id="carte-arc"/>
+    <g id="carte-pts"></g>
+  </svg>
+</div>
+<header class="topbar">
+  <a class="brand" href="#accueil" data-i18n="brand"></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#accueil" data-i18n="nav_accueil"></a>
+    <a href="#face" data-i18n="nav_face"></a>
+    <a href="#invariance" data-i18n="nav_invariance"></a>
+    <a href="#audit" data-i18n="nav_audit"></a>
+    <a href="#choc" data-i18n="nav_choc"></a>
+    <a href="#pourquoi" data-i18n="nav_pourquoi"></a>
+    <a href="#methode" data-i18n="nav_methode"></a>
+  </nav>
+  <button id="lang-btn" class="lang-btn" type="button">EN</button>
+</header>
+<div class="spacer"></div>
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <!-- 1. Accueil -->
+  <section id="accueil">
+    <p class="kicker" data-i18n="kicker"></p>
+    <h1 data-i18n="title"></h1>
+    <p class="question" data-i18n="question"></p>
+    <p id="hero-conclusion" class="conclusion"></p>
+    <div id="kpis" class="kpis"></div>
+    <a class="cta" href="#face" data-i18n="cta"></a>
+  </section>
+
+  <!-- 2. Face-à-face -->
+  <section id="face">
+    <h2 data-i18n="nav_face"></h2>
+    <p class="lead" data-i18n="face_lead"></p>
+    <div class="controls">
+      <label><span data-i18n="parl_a"></span><select id="sel-a"></select></label>
+      <label><span data-i18n="parl_b"></span><select id="sel-b"></select></label>
+      <label><span data-i18n="cible"></span><select id="sel-cible">
+        <option value="valence" data-i18n="valence"></option>
+        <option value="arousal" data-i18n="arousal"></option>
+      </select></label>
+      <button id="share-btn" class="share-btn" type="button" data-i18n="partager"></button>
+    </div>
+    <p id="face-msg" class="note" hidden></p>
+    <p id="face-trad" class="note" hidden data-i18n="trad_note"></p>
+    <div class="grid">
+      <article id="card-decomp" class="card wide">
+        <h3><span data-i18n="decomp_title"></span><span id="badge-ns" class="badge" hidden data-i18n="ns_badge"></span></h3>
+        <p id="decomp-sentence" class="sentence"></p>
+        <div id="chart-decomp" class="chart"></div>
+        <p class="hint"><b data-i18n="lire"></b> <span data-i18n="decomp_hint"></span> <a href="#lexique" data-i18n="voir_lexique"></a></p>
+      </article>
+      <article class="card">
+        <h3 data-i18n="detail_title"></h3>
+        <div id="chart-detail" class="chart chart-sm"></div>
+      </article>
+      <article class="card">
+        <h3 data-i18n="profils_title"></h3>
+        <div id="chart-profils" class="chart chart-lg"></div>
+        <p class="hint" data-i18n="profils_hint"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. Invariance -->
+  <section id="invariance">
+    <h2 data-i18n="nav_invariance"></h2>
+    <p class="lead" data-i18n="inv_lead"></p>
+    <p id="inv-sentence" class="sentence"></p>
+    <div class="card">
+      <div id="chart-invr" class="chart chart-lg"></div>
+      <p id="inv-hint" class="hint"></p>
+    </div>
+    <div id="inv-transfert" hidden>
+      <h3 data-i18n="transfer_title"></h3>
+      <div id="inv-controls" class="controls">
+        <label><span data-i18n="variante"></span><select id="sel-variante"></select></label>
+      </div>
+      <div id="chart-inv" class="chart chart-lg"></div>
+    </div>
+  </section>
+
+  <!-- 4. Audit -->
+  <section id="audit">
+    <h2 data-i18n="audit_title"></h2>
+    <p class="lead" data-i18n="audit_sentence"></p>
+    <div class="card">
+      <div id="chart-audit" class="chart chart-lg"></div>
+      <p class="hint" data-i18n="audit_hint"></p>
+    </div>
+  </section>
+
+  <!-- 5. Un même choc -->
+  <section id="choc">
+    <h2 data-i18n="nav_choc"></h2>
+    <div id="choc-controls" class="controls" hidden>
+      <label><span data-i18n="crise"></span><select id="sel-choc"></select></label>
+    </div>
+    <p id="choc-sentence" class="sentence"></p>
+    <div class="card">
+      <div id="chart-choc" class="chart chart-lg"></div>
+      <p id="choc-hint" class="hint"></p>
+      <div id="choc-table" class="tablewrap"></div>
+    </div>
+  </section>
+
+  <!-- 6. Pourquoi ? -->
+  <section id="pourquoi">
+    <h2 data-i18n="nav_pourquoi"></h2>
+    <p id="pourquoi-pair" class="hint"></p>
+    <div id="pourquoi-texte"></div>
+  </section>
+
+  <!-- 7. Méthode et limites -->
+  <section id="methode">
+    <h2 data-i18n="methode_title"></h2>
+    <ul class="limits">
+      <li data-i18n="lim1"></li>
+      <li data-i18n="lim2"></li>
+      <li data-i18n="lim3"></li>
+      <li data-i18n="lim4"></li>
+      <li data-i18n="lim5"></li>
+    </ul>
+    <h3 id="lexique" data-i18n="lexique_titre"></h3>
+    <dl class="lexique">
+      <dt data-i18n="lx_valence_t"></dt><dd data-i18n="lx_valence"></dd>
+      <dt data-i18n="lx_arousal_t"></dt><dd data-i18n="lx_arousal"></dd>
+      <dt data-i18n="lx_proxy_t"></dt><dd data-i18n="lx_proxy"></dd>
+      <dt data-i18n="lx_sigma_t"></dt><dd data-i18n="lx_sigma"></dd>
+      <dt data-i18n="lx_sujet_t"></dt><dd data-i18n="lx_sujet"></dd>
+      <dt data-i18n="lx_r_t"></dt><dd data-i18n="lx_r"></dd>
+      <dt data-i18n="lx_q_t"></dt><dd data-i18n="lx_q"></dd>
+      <dt data-i18n="lx_demi_t"></dt><dd data-i18n="lx_demi"></dd>
+    </dl>
+    <p id="meta-line" class="hint"></p>
+    <p><span data-i18n="code_label"></span> <a id="code-link" href="https://github.com/BrgMrg/fievre-parlementaire">https://github.com/BrgMrg/fievre-parlementaire</a></p>
+    <p data-i18n="licence"></p>
+  </section>
+</main>
+
+<footer class="footer"><p data-i18n="footer"></p></footer>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Textes (FR / EN) ---------- */
+  const I18N = {
+    fr: {
+      brand: 'Fièvre parlementaire', nav_accueil: 'Accueil', nav_face: 'Face-à-face', nav_invariance: 'Invariance',
+      nav_audit: 'Audit', nav_choc: 'Un même choc', nav_pourquoi: 'Pourquoi ?', nav_methode: 'Méthode',
+      banner_exemple: "Données d'exemple",
+      banner_reel: 'Résultats expérimentaux · scores proxy, sans données étiquetées · version {v} · {d}',
+      kicker: 'Atlas comparé · Hi!ckathon #7 · IA & démocratie',
+      title: 'Cinq parlements, une même fièvre ?',
+      question: 'Les parlements parlent-ils la même langue émotionnelle ?',
+      cta: 'Comparer deux parlements →',
+      face_lead: "Choisissez deux parlements et une cible. L'écart de score d'émotion (proxy) est séparé en deux : ce dont on parle (le sujet) et la manière d'en parler.",
+      parl_a: 'Parlement A', parl_b: 'Parlement B', cible: 'Cible',
+      valence: 'Valence (tonalité)', arousal: 'Arousal (intensité)',
+      decomp_title: 'Le sujet ou la manière ?', ns_badge: 'Écart non significatif',
+      decomp_hint: "on part de 0, on ajoute la part « sujet » (ce dont on parle), puis la part « manière » (comment on le dit) : on arrive à l'écart total entre A et B, en écarts-types. Le trait fin est l'intervalle de confiance à 95 % de la part « manière ».",
+      lire: 'Comment lire :', voir_lexique: 'Lexique', partager: 'Copier le lien de cette comparaison', copie: 'Lien copié ✓',
+      essayer: 'Essayez :',
+      conclusion: 'Ce que montre l’atlas, à ce stade : les écarts d’émotion entre parlements tiennent surtout à <b>la manière de parler</b>, presque jamais aux sujets débattus, et ils sont bien plus grands entre langues qu’au sein d’une même langue. Mais la mesure d’émotion utilisée concorde peu avec des marqueurs lus dans la langue d’origine : ces comparaisons restent exploratoires.',
+      banner_court: 'Résultats expérimentaux · {v}',
+      lexique_titre: 'Lexique',
+      lx_valence_t: 'Valence', lx_valence: 'Tonalité d’un discours, du plus négatif au plus positif.',
+      lx_arousal_t: 'Arousal', lx_arousal: 'Intensité émotionnelle, du plus calme au plus agité.',
+      lx_proxy_t: 'Score proxy', lx_proxy: 'Score d’émotion approché, calculé avec le lexique NRC (mots associés aux émotions), faute de discours annotés par des humains.',
+      lx_sigma_t: 'σ (écart-type)', lx_sigma: 'Unité des écarts : 1 σ correspond à la dispersion habituelle des scores entre discours. 0,1 σ est un petit écart, 0,5 σ un écart net.',
+      lx_sujet_t: 'Sujet / manière', lx_sujet: 'Décomposition de l’écart : la part « sujet » vient des thèmes, de la longueur et de la structure des discours ; la part « manière » est ce qui reste, à sujets égaux.',
+      lx_r_t: 'r (corrélation)', lx_r: 'De −1 à 1 : 1 si deux mesures varient ensemble, 0 si elles n’ont rien à voir.',
+      lx_q_t: 'q (corrigé)', lx_q: 'Probabilité qu’un effet soit dû au hasard, corrigée parce qu’on fait plusieurs tests (Benjamini-Hochberg). Effet retenu si q ≤ 0,10.',
+      lx_demi_t: 'Demi-vie, cliquet', lx_demi: 'Après une crise : temps pour que la moitié de l’effet se résorbe, et niveau où le score se stabilise ensuite.',
+      detail_title: 'Détail de la part « sujet »', profils_title: 'Profils rhétoriques, A contre B',
+      profils_hint: 'Scores normalisés par rangs dans chaque langue : comparables seulement entre parlements de même langue.',
+      profils_langue: 'Non comparable : les profils ne se comparent qu’au sein d’une même langue.',
+      trad_note: 'France et Italie : mesures calculées sur traduction anglaise ; Royaume-Uni et États-Unis : texte natif.',
+      ecart: 'Écart', sujet: 'Sujet', maniere: 'Manière',
+      themes: 'Thèmes', longueur: 'Longueur', structure: 'Structure',
+      same: 'Choisissez deux parlements différents.', unavailable: 'Comparaison non disponible',
+      pct: '{x} % de l\'écart vient de <b class="sujet">ce dont on parle</b>, {y} % de <b class="style">la manière d\'en parler</b>.',
+      oppose: "Le sujet pousserait l'écart dans l'autre sens : toute la différence vient de la manière de parler.",
+      sur: "La manière pousserait l'écart dans l'autre sens : le sujet explique à lui seul plus que tout l'écart.",
+      nul: 'Écart négligeable.',
+      marq_indignation: 'Indignation', marq_attaque: 'Attaque', marq_ironie: 'Ironie', marq_alarme: 'Alarme', marq_solennite: 'Solennité',
+      marq_empathie: 'Empathie', marq_enthousiasme: 'Enthousiasme', marq_exclamatif: 'Exclamatif', marq_appel_peuple: 'Appel au peuple', marq_technique: 'Technique',
+      axe_ecart: 'Écart de score d’émotion (proxy), A − B', soon: 'À venir',
+      inv_lead: "Pour chaque discours, on compare deux scores d'émotion : notre score natif, lu dans la langue d'origine, et le score NRC fourni, calculé sur traduction anglaise pour la France et l'Italie. Corrélation r = 1 : les deux mesures disent la même chose ; r ≈ 0 : elles ne captent pas la même chose.",
+      inv_phrase: 'Les deux mesures ne captent pas la même chose (r ≤ {r}).',
+      inv_hint: 'Corrélation de Pearson par parlement, sur n ≈ {n} discours chacun. Survol : corrélation de rangs (Spearman). Même au Royaume-Uni, sans aucune traduction, r reste faible.',
+      inv_absent: 'Pas encore mesuré : {p}.', r_label: 'Corrélation r (natif / NRC)',
+      transfer_title: 'Transfert entre parlements', rho: 'ρ (rangs)', n_disc: 'discours',
+      inv_soon: 'À venir : test d’invariance (score traduit vs natif)', variante: 'Variante',
+      inv_train: 'Construit sur', inv_test: 'Appliqué à', taux: 'Taux',
+      audit_title: 'Audit de comparabilité',
+      audit_sentence: "Pour la France et l'Italie, une partie des mesures est calculée sur une traduction anglaise ; pour le Royaume-Uni et les États-Unis, sur le texte natif.",
+      audit_hint: 'Couleur : part de zéros dans la famille de mesures (plus le rouge est vif, plus la mesure est souvent vide). « trad. » = calculée sur traduction anglaise ; « orig. » = sur le texte d’origine. Survol : moyenne et écart-type.',
+      trad: 'trad.', orig: 'orig.', part_zeros: 'Part de zéros', moyenne: 'Moyenne', ecart_type: 'Écart-type',
+      langue_calc: 'Langue de calcul',
+      choc_hint: 'Écart hebdomadaire de l’arousal (score proxy) par rapport à la normale, de 26 semaines avant à 26 semaines après {crise} (semaine 0 : {date}), lissé sur 4 semaines. Corrélation, pas causalité.',
+      crise: 'Crise', crise_covid: 'COVID-19 (mars 2020)', crise_lehman: 'Faillite de Lehman Brothers (sept. 2008)',
+      debut_covid: 'le début de la crise COVID', debut_lehman: 'la faillite de Lehman Brothers',
+      date_covid: 'confinement ou état d’urgence de chaque pays, 9-17 mars 2020', date_lehman: '15 septembre 2008',
+      absent_choc: 'Pas de données pour {p} sur cette crise.',
+      semaines: 'Semaines depuis le choc', ecart_court: 'Écart (arousal, proxy)',
+      choc_un: 'Un seul effet robuste, pour {p} : l’arousal {dir}{ret}. Ailleurs, rien de distinguable du hasard ({n} tests sur {t} nuls après correction).',
+      choc_plus: '{k} effets robustes sur {t} tests ({noms}). Les autres sont nuls après correction.',
+      choc_zero: 'Aucun effet distinguable du hasard ({t} tests sur {t} nuls après correction).',
+      baisse: 'baisse', monte: 'monte', ret_non: ' et ne revient pas dans les 26 semaines', ret_oui: ' puis revient',
+      source: 'Parlement', demi_vie: 'Demi-vie', cliquet: 'Cliquet', q: 'q (corrigé)', statut: 'Statut',
+      persistant_long: 'persistant (> 26 sem.)', sem: 'sem.', hors_fenetre_note: 'Demi-vie estimée au-delà de la fenêtre observée (26 semaines) : extrapolation.',
+      significatif: 'significatif', non_sig: 'non significatif',
+      pourquoi_pair: 'Paire choisie dans Face-à-face : {a} / {b}',
+      methode_title: 'Méthode et limites',
+      lim1: 'Pas de données étiquetées : les scores d’émotion sont des proxys (lexique NRC).',
+      lim2: 'Pour la France et l’Italie, une partie des mesures est calculée sur une traduction anglaise.',
+      lim3: 'Les données de la Chambre des communes s’arrêtent en 2019 (pas de COVID).',
+      lim4: 'Corrélation ≠ causalité : aucun résultat ne dit pourquoi un parlement parle ainsi.',
+      lim5: 'Résultats agrégés par parlement uniquement, jamais par personne.',
+      meta_line: 'Version des scores : {v} · générée le {d}{s}',
+      code_label: 'Code source :', licence: 'Licence : LGPL v3.',
+      footer: 'Agrégats par parlement uniquement. Résultats expérimentaux.',
+      no_plotly: 'Graphique indisponible (Plotly.js non chargé).',
+      load_error: 'Impossible de lire data.json (ouvrir le site via un serveur, pas en fichier local).'
+    },
+    en: {
+      brand: 'Parliamentary fever', nav_accueil: 'Home', nav_face: 'Head-to-head', nav_invariance: 'Invariance',
+      nav_audit: 'Audit', nav_choc: 'Same shock', nav_pourquoi: 'Why?', nav_methode: 'Method',
+      banner_exemple: 'Sample data',
+      banner_reel: 'Experimental results · proxy scores, no labelled data · version {v} · {d}',
+      kicker: 'Comparative atlas · Hi!ckathon #7 · AI & democracy',
+      title: 'Five parliaments, one fever?',
+      question: 'Do parliaments speak the same emotional language?',
+      cta: 'Compare two parliaments →',
+      face_lead: 'Pick two parliaments and a target. The gap in emotion score (proxy) is split in two: what is talked about (topics) and how it is said.',
+      parl_a: 'Parliament A', parl_b: 'Parliament B', cible: 'Target',
+      valence: 'Valence (tone)', arousal: 'Arousal (intensity)',
+      decomp_title: 'Topics or style?', ns_badge: 'Gap not significant',
+      decomp_hint: 'start from 0, add the “topics” part (what is discussed), then the “style” part (how it is said): you reach the total gap between A and B, in standard deviations. The thin line is the 95% confidence interval of the “style” part.',
+      lire: 'How to read:', voir_lexique: 'Glossary', partager: 'Copy link to this comparison', copie: 'Link copied ✓',
+      essayer: 'Try:',
+      conclusion: 'What the atlas shows so far: emotional gaps between parliaments come mostly from <b>how they speak</b>, almost never from what they discuss, and they are much larger across languages than within one language. But the emotion measure used agrees little with markers read in the original language: these comparisons remain exploratory.',
+      banner_court: 'Experimental results · {v}',
+      lexique_titre: 'Glossary',
+      lx_valence_t: 'Valence', lx_valence: 'Tone of a speech, from most negative to most positive.',
+      lx_arousal_t: 'Arousal', lx_arousal: 'Emotional intensity, from calmest to most agitated.',
+      lx_proxy_t: 'Proxy score', lx_proxy: 'Approximate emotion score computed with the NRC lexicon (words associated with emotions), since no human-annotated speeches are available.',
+      lx_sigma_t: 'σ (std. dev.)', lx_sigma: 'Unit of the gaps: 1 σ is the usual spread of scores across speeches. 0.1 σ is a small gap, 0.5 σ a clear one.',
+      lx_sujet_t: 'Topics / style', lx_sujet: 'Breakdown of the gap: the “topics” part comes from themes, length and structure of speeches; the “style” part is what remains, topics being equal.',
+      lx_r_t: 'r (correlation)', lx_r: 'From −1 to 1: 1 if two measures move together, 0 if they are unrelated.',
+      lx_q_t: 'q (adjusted)', lx_q: 'Probability that an effect is due to chance, adjusted for running several tests (Benjamini-Hochberg). Effect kept if q ≤ 0.10.',
+      lx_demi_t: 'Half-life, ratchet', lx_demi: 'After a crisis: time for half of the effect to fade, and the level where the score then settles.',
+      detail_title: 'Breakdown of the “topics” part', profils_title: 'Rhetorical profiles, A versus B',
+      profils_hint: 'Scores rank-normalised within each language: comparable only between parliaments of the same language.',
+      profils_langue: 'Not comparable: profiles can only be compared within one language.',
+      trad_note: 'France and Italy: measures computed on an English translation; United Kingdom and United States: native text.',
+      ecart: 'Gap', sujet: 'Topics', maniere: 'Style',
+      themes: 'Themes', longueur: 'Length', structure: 'Structure',
+      same: 'Pick two different parliaments.', unavailable: 'Comparison not available',
+      pct: '{x}% of the gap comes from <b class="sujet">what is talked about</b>, {y}% from <b class="style">how it is said</b>.',
+      oppose: 'Topics would push the gap the other way: the whole difference comes from how they speak.',
+      sur: 'Style would push the gap the other way: topics alone account for more than the whole gap.',
+      nul: 'Negligible gap.',
+      marq_indignation: 'Indignation', marq_attaque: 'Attack', marq_ironie: 'Irony', marq_alarme: 'Alarm', marq_solennite: 'Solemnity',
+      marq_empathie: 'Empathy', marq_enthousiasme: 'Enthusiasm', marq_exclamatif: 'Exclamatory', marq_appel_peuple: 'Appeal to the people', marq_technique: 'Technical',
+      axe_ecart: 'Gap in emotion score (proxy), A − B', soon: 'Coming soon',
+      inv_lead: 'For each speech, we compare two emotion scores: our native score, read in the original language, and the provided NRC score, computed on an English translation for France and Italy. Correlation r = 1: both measures say the same thing; r ≈ 0: they do not capture the same thing.',
+      inv_phrase: 'The two measures do not capture the same thing (r ≤ {r}).',
+      inv_hint: 'Pearson correlation per parliament, on n ≈ {n} speeches each. Hover: rank correlation (Spearman). Even in the UK, with no translation at all, r stays low.',
+      inv_absent: 'Not measured yet: {p}.', r_label: 'Correlation r (native / NRC)',
+      transfer_title: 'Transfer between parliaments', rho: 'ρ (ranks)', n_disc: 'speeches',
+      inv_soon: 'Coming soon: invariance test (translated vs native score)', variante: 'Variant',
+      inv_train: 'Built on', inv_test: 'Applied to', taux: 'Rate',
+      audit_title: 'Comparability audit',
+      audit_sentence: 'For France and Italy, part of the measures is computed on an English translation; for the United Kingdom and the United States, on the native text.',
+      audit_hint: 'Colour: share of zeros in the measure family (brighter red = more often empty). “transl.” = computed on English translation; “orig.” = on the original text. Hover: mean and standard deviation.',
+      trad: 'transl.', orig: 'orig.', part_zeros: 'Share of zeros', moyenne: 'Mean', ecart_type: 'Std. dev.',
+      langue_calc: 'Language of computation',
+      choc_hint: 'Weekly gap in arousal (proxy score) relative to normal, from 26 weeks before to 26 weeks after {crise} (week 0: {date}), smoothed over 4 weeks. Correlation, not causation.',
+      crise: 'Crisis', crise_covid: 'COVID-19 (March 2020)', crise_lehman: 'Lehman Brothers collapse (Sept. 2008)',
+      debut_covid: 'the start of the COVID crisis', debut_lehman: 'the Lehman Brothers collapse',
+      date_covid: 'lockdown or state of emergency in each country, 9-17 March 2020', date_lehman: '15 September 2008',
+      absent_choc: 'No data for {p} on this crisis.',
+      semaines: 'Weeks since the shock', ecart_court: 'Gap (arousal, proxy)',
+      choc_un: 'Only one robust effect, for {p}: arousal {dir}{ret}. Elsewhere, nothing distinguishable from chance ({n} of {t} tests null after correction).',
+      choc_plus: '{k} robust effects out of {t} tests ({noms}). The others are null after correction.',
+      choc_zero: 'No effect distinguishable from chance ({t} of {t} tests null after correction).',
+      baisse: 'drops', monte: 'rises', ret_non: ' and does not recover within 26 weeks', ret_oui: ' then recovers',
+      source: 'Parliament', demi_vie: 'Half-life', cliquet: 'Ratchet', q: 'q (adjusted)', statut: 'Status',
+      persistant_long: 'persistent (> 26 wk)', sem: 'wk', hors_fenetre_note: 'Half-life estimated beyond the observed window (26 weeks): extrapolation.',
+      significatif: 'significant', non_sig: 'not significant',
+      pourquoi_pair: 'Pair chosen in Head-to-head: {a} / {b}',
+      methode_title: 'Method and limitations',
+      lim1: 'No labelled data: emotion scores are proxies (NRC lexicon).',
+      lim2: 'For France and Italy, part of the measures is computed on an English translation.',
+      lim3: 'House of Commons data stop in 2019 (no COVID).',
+      lim4: 'Correlation ≠ causation: no result says why a parliament speaks the way it does.',
+      lim5: 'Results aggregated by parliament only, never by person.',
+      meta_line: 'Score version: {v} · generated on {d}{s}',
+      code_label: 'Source code:', licence: 'License: LGPL v3.',
+      footer: 'Aggregates per parliament only. Experimental results.',
+      no_plotly: 'Chart unavailable (Plotly.js not loaded).',
+      load_error: 'Cannot read data.json (serve the site, do not open the file directly).'
+    }
+  };
+  /* Noms anglais facultatifs (repli : le nom de data.json). */
+  const NOMS_EN = { assemblee: 'National Assembly', senat: 'Senate (France)', uk_commons: 'House of Commons',
+    us_congress: 'US Congress', italia: 'Chamber of Deputies (Italy)' };
+  /* Libellés courts pour les écrans étroits. */
+  const COURT = { fr: { assemblee: 'Assemblée', senat: 'Sénat', uk_commons: 'Communes', us_congress: 'Congrès', italia: 'Italie' },
+    en: { assemblee: 'Assembly', senat: 'Senate', uk_commons: 'Commons', us_congress: 'Congress', italia: 'Italy' } };
+  const etroit = () => window.innerWidth < 700;
+  const nomCourt = id => (etroit() && COURT[state.lang][id]) || nom(id);
+  /* Article devant le nom (« pour l'Assemblée nationale », « for the National Assembly »). */
+  const ARTICLE_FR = { assemblee: 'l’', senat: 'le ', uk_commons: 'la ', us_congress: 'le ', italia: 'la ' };
+  const nomArticle = id => state.lang === 'en' ? 'the ' + nom(id) : (ARTICLE_FR[id] || '') + nom(id);
+  /** Vrai si les mesures de ce parlement sont en partie calculées sur traduction (langue ≠ anglais). */
+  function traduit(id) {
+    const p = liste('parlements').find(x => x.id === id);
+    return p && p.langue ? p.langue !== 'en' : ['assemblee', 'senat', 'italia'].includes(id);
+  }
+  /** Langue d'un parlement (champ langue de parlements). */
+  function langue(id) {
+    const q = liste('profils').find(x => x.source === id && x.langue);
+    if (q) return q.langue;
+    const p = liste('parlements').find(x => x.id === id); return p ? p.langue : undefined;
+  }
+  /** Statut de meta dans la langue courante (statut_en en anglais, sinon rien). */
+  function statut(m) { return state.lang === 'en' ? (m.statut_en || '') : (m.statut || ''); }
+  /* Carte : siège de chaque parlement (longitude, latitude) et position de l'étiquette. */
+  const SIEGES = { assemblee: [2.35, 48.86], senat: [2.34, 48.85], uk_commons: [-0.13, 51.5], us_congress: [-77.01, 38.89], italia: [12.48, 41.9] };
+  const ETIQ = { 'Royaume-Uni': ['end', -1, -0.6], 'France': ['start', 1, 0.4], 'Italie': ['start', 1, 0.9], 'États-Unis': ['end', -1, 0.4] };
+  const PAYS_EN = { 'France': 'France', 'Royaume-Uni': 'United Kingdom', 'États-Unis': 'United States', 'Italie': 'Italy' };
+  const SEUIL_ECART = 0.02;      // |écart| < 0,02 σ : écart négligeable
+  const SEUIL_Q = 0.10;          // significativité : q corrigé (Benjamini-Hochberg 10 %)
+  const FENETRE = 26;            // semaines après le choc
+
+  const state = { lang: 'fr', a: null, b: null, cible: 'valence', variante: null, choc: 'covid' };
+  let DATA = null;
+  const $ = id => document.getElementById(id);
+
+  /* ---------- Utilitaires robustes ---------- */
+  function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ecrire(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignoré */ } }
+  /** Objets d'une clé de data.json ; [] si absente, null ou mal formée. */
+  function liste(k) { return (DATA && Array.isArray(DATA[k])) ? DATA[k].filter(x => x && typeof x === 'object') : []; }
+  function num(x) { return typeof x === 'number' && Number.isFinite(x); }
+  /** Nombre fini sans zéro négatif, sinon null. */
+  function z(x) { return num(x) ? x + 0 : null; }
+  function t(cle, vars) {
+    let s = I18N[state.lang][cle];
+    if (s === undefined) s = I18N.fr[cle];
+    if (s === undefined) s = cle;
+    if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  function fmt(x, dec) {
+    if (!num(x)) return '—';
+    return new Intl.NumberFormat(state.lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: dec }).format(x + 0);
+  }
+  /** Arrondi lisible pour les chiffres clés. */
+  function fmtCle(x) { return !num(x) ? '—' : fmt(x, Math.abs(x) >= 10 ? 0 : Math.abs(x) >= 1 ? 1 : 2); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function nom(id) {
+    const p = liste('parlements').find(x => x.id === id);
+    if (state.lang === 'en') return (p && p.nom_en) || NOMS_EN[id] || (p && p.nom) || id;
+    return (p && p.nom) || id;
+  }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function layout(extra) {
+    return Object.assign({ paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+      font: { family: css('--font-ui') || 'system-ui, sans-serif', color: css('--ink'), size: 13 }, margin: { l: 10, r: 40, t: 10, b: 44 }, showlegend: false }, extra);
+  }
+  const axe = extra => Object.assign({ gridcolor: css('--line'), zerolinecolor: css('--muted'), zerolinewidth: 2, automargin: true }, extra || {});
+  const CONFIG = { displayModeBar: false, responsive: true };
+  function message(id, msg) {
+    const el = $(id);
+    if (window.Plotly) Plotly.purge(el);
+    el.innerHTML = '<p class="soon">' + esc(msg) + '</p>';
+  }
+  function dessiner(id, traces, lay) {
+    if (!window.Plotly) { message(id, t('no_plotly')); return; }
+    const el = $(id);
+    el.querySelectorAll(':scope > p').forEach(n => n.remove());
+    Plotly.react(el, traces, lay, CONFIG);
+  }
+
+  /* ---------- Langue et bandeau ---------- */
+  function appliquerLangue() {
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.title = t('title');
+    $('lang-btn').textContent = state.lang === 'fr' ? 'EN' : 'FR';
+    $('lang-btn').setAttribute('aria-label', state.lang === 'fr' ? 'Switch to English' : 'Passer en français');
+  }
+  function rendreBandeau() {
+    const m = (DATA && DATA.meta && typeof DATA.meta === 'object') ? DATA.meta : {};
+    const b = $('banner');
+    b.hidden = false;
+    b.textContent = m.version_scores === 'exemple' ? t('banner_exemple')
+      : etroit() ? t('banner_court', { v: m.version_scores ?? '—' })
+      : t('banner_reel', { v: m.version_scores ?? '—', d: m.genere_le ?? '—' }) + (statut(m) ? ' · ' + statut(m) : '');
+    $('meta-line').textContent = t('meta_line', { v: m.version_scores ?? '—', d: m.genere_le ?? '—', s: statut(m) ? ' · ' + statut(m) : '' });
+  }
+
+  /* ---------- 1. Accueil ---------- */
+  function rendreAccueil() {
+    $('hero-conclusion').innerHTML = t('conclusion');
+    const C = liste('chiffres_cles').slice(0, 3);
+    $('kpis').innerHTML = C.length ? C.map(c => {
+      const lib = (state.lang === 'en' && c.libelle_en) ? c.libelle_en : (c.libelle ?? '');
+      return '<div class="kpi"><div class="val">' + (num(c.valeur) ? fmtCle(c.valeur) : esc(c.valeur ?? '—'))
+        + (c.unite ? '<span class="unit">' + esc(c.unite) + '</span>' : '') + '</div><div class="lib">' + esc(lib) + '</div></div>';
+    }).join('') : '<p class="soon">' + esc(t('soon')) + '</p>';
+  }
+
+  /* ---------- Carte du monde (arrière-plan) ---------- */
+  const proj = ([lon, lat]) => [(lon + 180) * 2, (90 - lat) * 2];
+  /** Un point par pays ; allumé si l'un de ses parlements est A ou B. */
+  function rendreCarte() {
+    const svg = $('carte');
+    const m = svg.getScreenCTM();
+    const k = m && m.a ? 1 / m.a : 0.3;               // unités SVG par pixel écran
+    const P = liste('parlements').filter(p => SIEGES[p.id]);
+    const pays = [];
+    P.forEach(p => {
+      const cle = p.pays || p.id;
+      let g = pays.find(x => x.cle === cle);
+      if (!g) pays.push(g = { cle, ids: [], xy: proj(SIEGES[p.id]) });
+      g.ids.push(p.id);
+    });
+    const actif = g => g.ids.includes(state.a) || g.ids.includes(state.b);
+    $('carte-pts').innerHTML = pays.map(g => {
+      const [x, y] = g.xy;
+      const [ancre, dx, dy] = ETIQ[g.cle] || ['start', 1, 0.4];
+      const lib = state.lang === 'en' ? (PAYS_EN[g.cle] || g.cle) : g.cle;
+      return '<g class="pt' + (actif(g) ? ' on' : '') + '">'
+        + '<circle class="halo" cx="' + x + '" cy="' + y + '" r="' + 18 * k + '"/>'
+        + '<circle class="onde" cx="' + x + '" cy="' + y + '" r="' + 5 * k + '" stroke-width="' + 1.5 * k + '"/>'
+        + '<circle class="coeur" cx="' + x + '" cy="' + y + '" r="' + (actif(g) ? 5 : 4) * k + '"/>'
+        + '<text x="' + (x + dx * 12 * k) + '" y="' + (y + dy * 12 * k) + '" text-anchor="' + ancre + '" font-size="' + 12 * k
+        + '" stroke-width="' + 4 * k + '">' + esc(lib) + '</text></g>';
+    }).join('');
+    // Arc entre les deux pays comparés (s'ils diffèrent).
+    const ga = pays.find(g => g.ids.includes(state.a)), gb = pays.find(g => g.ids.includes(state.b));
+    const arc = $('carte-arc');
+    if (ga && gb && ga !== gb) {
+      const [x1, y1] = ga.xy, [x2, y2] = gb.xy;
+      const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - Math.hypot(x2 - x1, y2 - y1) * 0.3;
+      arc.setAttribute('d', 'M' + x1 + ' ' + y1 + 'Q' + cx + ' ' + cy + ' ' + x2 + ' ' + y2);
+      arc.setAttribute('stroke-width', 1.5 * k);
+      arc.setAttribute('stroke-dasharray', 6 * k + ' ' + 6 * k);
+      arc.style.setProperty('--pas', 12 * k);
+      arc.style.display = '';
+    } else arc.style.display = 'none';
+  }
+
+  /* ---------- 2. Face-à-face ---------- */
+  function remplirMenus() {
+    const P = liste('parlements').filter(p => p.id);
+    ['a', 'b'].forEach(k => {
+      $('sel-' + k).innerHTML = P.map(p => {
+        const pays = p.pays ? ' · ' + (state.lang === 'en' ? (PAYS_EN[p.pays] || p.pays) : p.pays) : '';
+        return '<option value="' + esc(p.id) + '">' + esc(nom(p.id) + pays) + '</option>';
+      }).join('');
+      $('sel-' + k).value = state[k];
+    });
+    $('sel-cible').value = state.cible;
+  }
+  /** Paire (a, b, cible) ; si seule (b, a, cible) existe : signes inversés et ic → [-haut, -bas]. */
+  function decomposition(a, b, cible) {
+    const L = liste('decomposition');
+    const neg = v => (num(v) ? -v : null);
+    const okIc = x => (Array.isArray(x) && x.length === 2 && num(x[0]) && num(x[1])) ? x : null;
+    const d = L.find(x => x.a === a && x.b === b && x.cible === cible);
+    if (d) return { a, b, cible, ecart: d.ecart, composition: d.composition, style: d.style, detail: d.detail || {}, ic: okIc(d.ic) };
+    const r = L.find(x => x.a === b && x.b === a && x.cible === cible);
+    if (!r) return null;
+    const det = r.detail || {};
+    const ic = okIc(r.ic);
+    return { a, b, cible, ecart: neg(r.ecart), composition: neg(r.composition), style: neg(r.style),
+      detail: { themes: neg(det.themes), longueur: neg(det.longueur), structure: neg(det.structure) },
+      ic: ic ? [-ic[1], -ic[0]] : null };
+  }
+  /** Phrase sujet / manière : un pourcentage seulement s'il a un sens (même signe, part ≤ 100 %). */
+  function phrase(d) {
+    const e = d.ecart, c = d.composition;
+    if (!num(e) || !num(c)) return '';
+    if (Math.abs(e) < SEUIL_ECART) return esc(t('nul'));
+    if (e * c >= 0 && Math.abs(c) <= Math.abs(e)) {
+      const x = Math.round(100 * c / e);
+      return t('pct', { x: fmt(x, 0), y: fmt(100 - x, 0) });
+    }
+    return esc(e * c < 0 ? t('oppose') : t('sur'));
+  }
+  /** Paire et cible dans l'adresse (?a=…&b=…&cible=…), pour partager une comparaison. */
+  function majAdresse() {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('a', state.a); u.searchParams.set('b', state.b); u.searchParams.set('cible', state.cible);
+      history.replaceState(null, '', u);
+    } catch (e) { /* ignoré */ }
+  }
+  function rendreFace() {
+    majAdresse();
+    const { a, b, cible } = state;
+    const msg = $('face-msg');
+    msg.hidden = true;
+    $('face-trad').hidden = !(traduit(a) || traduit(b));
+    $('decomp-sentence').innerHTML = '';
+    $('badge-ns').hidden = true;
+    $('card-decomp').classList.remove('grise');
+    if (a === b) {
+      msg.textContent = t('same'); msg.hidden = false;
+      ['chart-decomp', 'chart-detail'].forEach(id => message(id, t('unavailable')));
+      rendreProfils(); rendrePourquoi(); rendreCarte();
+      return;
+    }
+    const d = decomposition(a, b, cible);
+    if (!d || !num(d.composition) || !num(d.style)) {
+      ['chart-decomp', 'chart-detail'].forEach(id => message(id, t('unavailable')));
+    } else {
+      const ns = !!(d.ic && d.ic[0] <= 0 && d.ic[1] >= 0);
+      $('badge-ns').hidden = !ns;
+      $('card-decomp').classList.toggle('grise', ns);
+      $('decomp-sentence').innerHTML = phrase(d);
+      const ecart = num(d.ecart) ? d.ecart : d.composition + d.style;
+      // Cascade : 0 → + sujet → + manière = écart total.
+      const c = z(d.composition), st = z(d.style), e = z(ecart);
+      const lab = [t('sujet'), t('maniere'), t('ecart')];
+      const f2 = v => (v > 0 ? '+' : '') + fmt(v, Math.abs(v) < 0.01 ? 3 : 2);
+      const err = d.ic ? { type: 'data', symmetric: false, color: css('--ink'), thickness: 1.5, width: 8,
+        array: [0, Math.max(0, d.ic[1] - d.style), 0], arrayminus: [0, Math.max(0, d.style - d.ic[0]), 0] } : undefined;
+      const lien = (x, y0, y1) => ({ type: 'line', x0: x, x1: x, y0, y1, line: { color: css('--muted'), width: 1, dash: 'dot' } });
+      dessiner('chart-decomp', [{
+        type: 'bar', orientation: 'h', y: lab, x: [c, st, e], base: [0, c, 0], error_x: err,
+        marker: { color: [css('--sujet'), css('--style'), css('--gris')] },
+        // Chiffre dans la barre quand elle est assez large (sinon il chevauche l'intervalle de confiance).
+        text: [f2(c), f2(st), f2(e)], cliponaxis: false, insidetextanchor: 'middle',
+        textposition: [c, st, e].map(v => Math.abs(v) > 0.25 * Math.max(Math.abs(c), Math.abs(st), Math.abs(e)) ? 'inside' : 'outside'),
+        customdata: [c, st, e], hovertemplate: '%{y} : %{customdata:+.3f}<extra></extra>'
+      }], layout({ yaxis: axe({ autorange: 'reversed' }),
+        xaxis: axe({ title: { text: t('axe_ecart') + ' · ' + t(cible), font: { size: 12 } } }),
+        shapes: [lien(c, 0, 1), lien(c + st, 1, 2)], margin: { l: 10, r: 50, t: 10, b: 44 } }));
+      const g = ['themes', 'longueur', 'structure'];
+      const dv = g.map(k => z(d.detail[k]));
+      dessiner('chart-detail', [{
+        type: 'bar', orientation: 'h', y: g.map(k => t(k)), x: dv, marker: { color: css('--sujet') },
+        text: dv.map(v => (v > 0 ? '+' : '') + fmt(v, Math.abs(v) < 0.01 ? 3 : 2)), textposition: 'auto', cliponaxis: false, hovertemplate: '%{y} : %{x:+.3f}<extra></extra>'
+      }], layout({ yaxis: axe({ autorange: 'reversed' }), xaxis: axe(), margin: { l: 10, r: 20, t: 10, b: 30 } }));
+    }
+    rendreProfils();
+    rendrePourquoi();
+    rendreCarte();
+  }
+  /** Profils A vs B ; noms de marqueurs lus dans profils. */
+  function rendreProfils() {
+    const L = liste('profils').filter(p => p.marqueur);
+    // Décision d'équipe : marqueurs normalisés par rangs DANS chaque langue → aucune comparaison de niveau entre langues.
+    if (langue(state.a) !== langue(state.b)) {
+      // Pistes : paires de même langue présentes dans les profils (Assemblée / Sénat, Communes / Congrès…).
+      const ids = liste('parlements').map(p => p.id).filter(id => L.some(p => p.source === id));
+      const pistes = [];
+      ids.forEach((x, i) => ids.slice(i + 1).forEach(y => { if (langue(x) === langue(y)) pistes.push([x, y]); }));
+      message('chart-profils', t('profils_langue'));
+      if (pistes.length) $('chart-profils').insertAdjacentHTML('beforeend', '<p class="pistes"><span class="hint">' + esc(t('essayer')) + '</span>'
+        + pistes.map(([x, y]) => '<button type="button" data-paire="' + esc(x + ',' + y) + '">' + esc(nomCourt(x) + ' / ' + nomCourt(y)) + '</button>').join('') + '</p>');
+      return;
+    }
+    const P = L.filter(p => p.source === state.a || p.source === state.b);
+    if (!P.length) { message('chart-profils', t('soon')); return; }
+    const marq = [...new Set(L.map(p => p.marqueur))];
+    const lib = m => { const k = 'marq_' + m; if (I18N[state.lang][k]) return I18N[state.lang][k];
+      const s = String(m).replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
+    const serie = (src, col) => ({ type: 'bar', orientation: 'h', name: nom(src), y: marq.map(lib),
+      x: marq.map(m => { const r = P.find(p => p.source === src && p.marqueur === m); return r && num(r.valeur) ? r.valeur : null; }),
+      marker: { color: col }, hovertemplate: esc(nom(src)) + ' · %{y} : %{x:.2f}<extra></extra>' });
+    dessiner('chart-profils', [serie(state.a, css('--a')), serie(state.b, css('--b'))], layout({
+      barmode: 'group', showlegend: true, legend: { orientation: 'h', yanchor: 'bottom', y: 1.02, x: 0 },
+      yaxis: axe({ autorange: 'reversed' }), xaxis: axe(), margin: { l: 10, r: 10, t: 40, b: 30 } }));
+  }
+
+  /* ---------- 3. Invariance ---------- */
+  /** Barres de r (score natif vs score NRC fourni) par parlement, valence et arousal. */
+  function rendreCorrelations() {
+    const MES = { natif_valence: 'valence', natif_arousal: 'arousal' };
+    const I = liste('invariance').filter(x => MES[x.mesure_native] && x.source && num(x.r));
+    const ids = liste('parlements').map(p => p.id);
+    if (!I.length) {
+      $('inv-sentence').textContent = ''; $('inv-hint').textContent = '';
+      message('chart-invr', t('inv_soon')); $('chart-invr').style.height = 'auto';
+      return;
+    }
+    $('chart-invr').style.height = '';
+    const srcs = ids.filter(id => I.some(x => x.source === id));
+    const rmax = Math.max(...I.map(x => Math.abs(x.r)));
+    $('inv-sentence').textContent = t('inv_phrase', { r: fmt(rmax, 2) });
+    const ns = I.map(x => x.n_discours).filter(num);
+    const absents = ids.filter(id => !srcs.includes(id)).map(nom);
+    $('inv-hint').textContent = (ns.length ? t('inv_hint', { n: fmt(Math.round(ns.reduce((a, b) => a + b, 0) / ns.length / 100) * 100, 0) }) : '')
+      + (absents.length ? ' ' + t('inv_absent', { p: absents.join(', ') }) : '');
+    const serie = (mes, col) => {
+      const R = srcs.map(s => I.find(x => x.source === s && x.mesure_native === mes) || {});
+      return { type: 'bar', name: t(MES[mes]), x: srcs.map(nomCourt), y: R.map(x => z(x.r)), marker: { color: col },
+        text: R.map(x => fmt(x.r, 2)), textposition: 'outside', cliponaxis: false,
+        customdata: R.map(x => [num(x.rho) ? fmt(x.rho, 2) : '—', num(x.n_discours) ? fmt(x.n_discours, 0) : '—']),
+        hovertemplate: '%{x} · ' + t(MES[mes]) + '<br>r = %{y:.2f}<br>' + t('rho') + ' = %{customdata[0]}<br>n = %{customdata[1]} ' + t('n_disc') + '<extra></extra>' };
+    };
+    dessiner('chart-invr', [serie('natif_valence', css('--style')), serie('natif_arousal', css('--sujet'))], layout({
+      barmode: 'group', showlegend: true, legend: { orientation: 'h', yanchor: 'bottom', y: 1.02, x: 0 },
+      yaxis: axe({ title: { text: t('r_label') }, range: [Math.min(0, ...I.map(x => x.r)) - 0.02, 1] }),
+      xaxis: axe(), margin: { l: 10, r: 10, t: 40, b: 40 } }));
+  }
+  function rendreInvariance() {
+    rendreCorrelations();
+    const L = liste('transfert').filter(r => r.train && r.test && r.variante);
+    $('inv-transfert').hidden = !L.length;
+    if (!L.length) { if (window.Plotly) Plotly.purge($('chart-inv')); return; }
+    const vars = [...new Set(L.map(r => r.variante))];
+    if (!vars.includes(state.variante)) state.variante = vars[0];
+    $('inv-controls').hidden = false;
+    $('sel-variante').innerHTML = vars.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
+    $('sel-variante').value = state.variante;
+    const ids = liste('parlements').map(p => p.id);
+    const S = ids.filter(id => L.some(r => r.train === id || r.test === id));
+    const cell = (tr, te) => {
+      const R = L.filter(r => r.train === tr && r.test === te && r.variante === state.variante);
+      const r = R.find(x => x.cible === state.cible) || R[0];
+      return r && num(r.taux) ? r.taux : null;
+    };
+    const zz = S.map(tr => S.map(te => cell(tr, te)));
+    dessiner('chart-inv', [{
+      type: 'heatmap', x: S.map(nomCourt), y: S.map(nomCourt), z: zz, zmin: 0, zmax: 1, showscale: !etroit(),
+      colorscale: [[0, css('--surface')], [1, css('--sujet')]], text: zz.map(r => r.map(v => (num(v) ? fmt(v, 2) : ''))), texttemplate: '%{text}',
+      hovertemplate: t('inv_train') + ' : %{y}<br>' + t('inv_test') + ' : %{x}<br>' + t('taux') + ' : %{z:.2f}<extra></extra>',
+      colorbar: { thickness: 10 }
+    }], layout({ xaxis: axe({ title: { text: t('inv_test') } }), yaxis: axe({ title: { text: t('inv_train') }, autorange: 'reversed' }),
+      margin: { l: 10, r: 10, t: 10, b: 60 } }));
+  }
+
+  /* ---------- 4. Audit ---------- */
+  /* Familles de mesures (préfixes des colonnes, cf. compare/audit.py du pipeline). */
+  const FAMILLES = { fr: { A_surface: 'Surface du texte', nrc_: 'Lexique NRC', glove_mean_: 'Vecteurs GloVe', native_: 'Mesures natives', en_: 'Mesures en anglais', ctx_: 'Contexte' },
+    en: { A_surface: 'Text surface', nrc_: 'NRC lexicon', glove_mean_: 'GloVe vectors', native_: 'Native measures', en_: 'English measures', ctx_: 'Context' } };
+  const libFam = f => { const l = FAMILLES[state.lang][f]; return l ? (etroit() ? l : l + ' <span style="opacity:.55">' + esc(f) + '</span>') : esc(f); };
+  function rendreAudit() {
+    const L = liste('audit').filter(r => r.famille && r.source);
+    if (!L.length) { message('chart-audit', t('soon')); return; }
+    const fams = [...new Set(L.map(r => r.famille))];
+    const ids = liste('parlements').map(p => p.id);
+    const autres = [...new Set(L.map(r => r.source).filter(s => !ids.includes(s)))];
+    const srcs = [...ids.filter(id => L.some(r => r.source === id)), ...autres];
+    const get = (f, s) => L.find(r => r.famille === f && r.source === s);
+    const zz = fams.map(f => srcs.map(s => { const r = get(f, s); return r && num(r.part_zeros) ? r.part_zeros : null; }));
+    const txt = fams.map(f => srcs.map(s => {
+      const r = get(f, s); if (!r) return '';
+      const lc = r.langue_de_calcul === 'traduction' ? t('trad') : r.langue_de_calcul === 'origine' ? t('orig') : (r.langue_de_calcul ?? '');
+      return fmt(r.part_zeros, 2) + '<br>' + esc(lc);
+    }));
+    const hov = fams.map(f => srcs.map(s => {
+      const r = get(f, s); if (!r) return '';
+      let h = esc((FAMILLES[state.lang][f] || f) + ' (' + f + ')') + '<br>' + t('langue_calc') + ' : ' + esc(r.langue_de_calcul ?? '—');
+      if (num(r.moyenne)) h += '<br>' + t('moyenne') + ' : ' + fmt(r.moyenne, 3);
+      if (num(r.ecart_type)) h += '<br>' + t('ecart_type') + ' : ' + fmt(r.ecart_type, 3);
+      return h;
+    }));
+    dessiner('chart-audit', [{
+      type: 'heatmap', x: srcs.map(id => COURT[state.lang][id] || nom(id)), y: fams.map(libFam), z: zz, zmin: 0, zmax: 1, text: txt, texttemplate: '%{text}', customdata: hov,
+      showscale: !etroit(), textfont: { size: etroit() ? 10 : 12 },
+      colorscale: [[0, css('--surface')], [1, css('--accent')]], xgap: 2, ygap: 2,
+      hovertemplate: '%{x}<br>' + t('part_zeros') + ' : %{z:.2f}<br>%{customdata}<extra></extra>',
+      colorbar: { thickness: 10, title: { text: t('part_zeros'), side: 'right' } }
+    }], layout({ xaxis: axe({ side: 'top', tickangle: etroit() ? -45 : 0 }), yaxis: axe({ autorange: 'reversed' }), margin: { l: 10, r: 10, t: etroit() ? 70 : 50, b: 10 } }));
+  }
+
+  /* ---------- 5. Un même choc (COVID, Lehman) ---------- */
+  function rendreChoc() {
+    // Crises présentes dans les données (COVID en premier) ; menu caché s'il n'y en a qu'une.
+    const ORDRE_CHOCS = ['covid', 'lehman'];
+    const dispo = [...new Set(liste('reponses').map(r => r.choc).filter(Boolean))]
+      .sort((x, y) => ((ORDRE_CHOCS.indexOf(x) + 1 || 99) - (ORDRE_CHOCS.indexOf(y) + 1 || 99)));
+    if (dispo.length && !dispo.includes(state.choc)) state.choc = dispo[0];
+    $('choc-controls').hidden = dispo.length < 2;
+    $('sel-choc').innerHTML = dispo.map(c => '<option value="' + esc(c) + '">' + esc(I18N[state.lang]['crise_' + c] ? t('crise_' + c) : c) + '</option>').join('');
+    $('sel-choc').value = state.choc;
+    const CHOC = state.choc;
+    $('choc-hint').textContent = t('choc_hint', { crise: I18N[state.lang]['debut_' + CHOC] ? t('debut_' + CHOC) : CHOC,
+      date: I18N[state.lang]['date_' + CHOC] ? t('date_' + CHOC) : '—' });
+    const R = liste('reponses').filter(r => r.choc === CHOC && num(r.k));
+    const C = liste('chocs').filter(c => c.choc === CHOC && c.source);
+    const ids = liste('parlements').map(p => p.id);
+    // Courbe vive : le parlement à l'effet significatif s'il y en a un, sinon l'Assemblée.
+    const sigs = C.filter(c => num(c.q) && c.q <= SEUIL_Q).map(c => c.source);
+    const VIVE = sigs[0] || 'assemblee';
+    // Source vive dessinée en dernier (au-dessus des courbes grises).
+    const srcs = [...new Set(R.map(r => r.source))].sort((x, y) => ((x === VIVE) - (y === VIVE)) || (ids.indexOf(x) - ids.indexOf(y)));
+    if (!R.length) message('chart-choc', t('soon'));
+    else {
+      const traces = srcs.map(s => {
+        const pts = R.filter(r => r.source === s).sort((p, q) => p.k - q.k);
+        const vive = s === VIVE;
+        // Moyenne mobile sur 4 semaines (k-3..k), sans mélanger l'avant et l'après-choc.
+        const lisse = pts.map(p => {
+          const v = pts.filter(o => o.k <= p.k && o.k > p.k - 4 && (o.k < 0) === (p.k < 0) && num(o.y)).map(o => o.y);
+          return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+        });
+        return { type: 'scatter', mode: 'lines', connectgaps: true, name: nom(s), x: pts.map(p => p.k), y: lisse,
+          line: { color: vive ? css('--accent') : css('--gris'), width: vive ? 3 : 1.5 }, opacity: vive ? 1 : 0.85,
+          hovertemplate: esc(nom(s)) + ' · k = %{x} : %{y:.3f}<extra></extra>' };
+      });
+      dessiner('chart-choc', traces, layout({
+        showlegend: true, legend: { orientation: 'h', yanchor: 'bottom', y: 1.02, x: 0 },
+        xaxis: axe({ title: { text: t('semaines') }, zeroline: false }), yaxis: axe({ title: { text: t('ecart_court') } }),
+        shapes: [
+          { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: css('--muted'), width: 1.5 } },
+          { type: 'line', x0: 0, x1: 0, yref: 'paper', y0: 0, y1: 1, line: { color: css('--muted'), width: 1, dash: 'dot' } }
+        ],
+        margin: { l: 10, r: 10, t: 40, b: 50 }
+      }));
+    }
+    if (!C.length) { $('choc-table').innerHTML = ''; $('choc-sentence').textContent = t('soon'); return; }
+    const sig = c => num(c.q) && c.q <= SEUIL_Q;
+    const ordre = [...C].sort((x, y) => ids.indexOf(x.source) - ids.indexOf(y.source));
+    // Demi-vie : affichée seulement pour un effet significatif (sinon elle n'a pas de sens).
+    const demi = c => {
+      if (!sig(c)) return '—';
+      if (c.persistant === true || !num(c.t_demi)) return t('persistant_long');
+      return fmt(c.t_demi, 1) + ' ' + t('sem') + (c.t_demi > FENETRE ? ' *' : '');
+    };
+    $('choc-table').innerHTML = '<table class="t"><thead><tr><th>' + esc(t('source')) + '</th><th class="num">' + esc(t('demi_vie'))
+      + '</th><th class="num">' + esc(t('cliquet')) + '</th><th class="num">' + esc(t('q')) + '</th><th>' + esc(t('statut')) + '</th></tr></thead><tbody>'
+      + ordre.map(c => '<tr' + (sig(c) ? '' : ' class="ns"') + '><td>' + esc(nom(c.source)) + '</td><td class="num">' + esc(demi(c))
+        + '</td><td class="num">' + (sig(c) ? fmt(c.cliquet, 3) : '—') + '</td><td class="num">' + fmt(c.q, 3) + '</td><td>'
+        + (num(c.q) ? (sig(c) ? '<span class="sig">' + esc(t('significatif')) + '</span>' : esc(t('non_sig'))) : '—') + '</td></tr>').join('')
+      + '</tbody></table>'
+      + (() => { const abs = ids.filter(id => !C.some(c => c.source === id));
+          return abs.length ? '<p class="hint">' + esc(t('absent_choc', { p: abs.map(nom).join(', ') })) + '</p>' : ''; })()
+      + (ordre.some(c => sig(c) && c.persistant !== true && num(c.t_demi) && c.t_demi > FENETRE) ? '<p class="hint">* ' + esc(t('hors_fenetre_note')) + '</p>' : '');
+    // Phrase calculée à partir des données (aucun chiffre écrit en dur).
+    const T = C.filter(c => num(c.q));
+    const S = T.filter(sig);
+    let s;
+    if (!T.length) s = t('soon');
+    else if (S.length === 0) s = t('choc_zero', { t: T.length });
+    else if (S.length === 1) {
+      const c = S[0];
+      const ys = R.filter(r => r.source === c.source && r.k >= 0 && num(r.y)).map(r => r.y);
+      const moy = ys.length ? ys.reduce((x, y) => x + y, 0) / ys.length : 0;
+      const revient = c.persistant !== true && num(c.t_demi) && c.t_demi <= FENETRE;
+      s = t('choc_un', { p: nomArticle(c.source), dir: t(moy < 0 ? 'baisse' : 'monte'), ret: t(revient ? 'ret_oui' : 'ret_non'),
+        n: T.length - 1, t: T.length });
+    } else s = t('choc_plus', { k: S.length, t: T.length, noms: S.map(c => nom(c.source)).join(', ') });
+    $('choc-sentence').textContent = s;
+  }
+
+  /* ---------- 6. Pourquoi ? ---------- */
+  function rendrePourquoi() {
+    const { a, b } = state;
+    $('pourquoi-pair').textContent = t('pourquoi_pair', { a: nom(a), b: nom(b) });
+    const L = liste('explications').filter(x => x.texte);
+    const e = L.find(x => x.a === a && x.b === b) || L.find(x => x.a === b && x.b === a);
+    const txt = e ? ((state.lang === 'en' && e.texte_en) ? e.texte_en : e.texte) : '';
+    $('pourquoi-texte').innerHTML = e ? '<p class="sentence">' + esc(txt) + '</p>' : '<p class="soon">' + esc(t('soon')) + '</p>';
+  }
+
+  /* ---------- Assemblage ---------- */
+  function toutRendre() {
+    appliquerLangue();
+    if (!DATA) return;
+    rendreBandeau(); rendreAccueil(); remplirMenus(); rendreFace(); rendreInvariance(); rendreAudit(); rendreChoc();
+  }
+  function brancher() {
+    $('sel-a').addEventListener('change', e => { state.a = e.target.value; rendreFace(); });
+    $('sel-b').addEventListener('change', e => { state.b = e.target.value; rendreFace(); });
+    $('sel-cible').addEventListener('change', e => { state.cible = e.target.value; rendreFace(); rendreInvariance(); });
+    $('sel-variante').addEventListener('change', e => { state.variante = e.target.value; rendreInvariance(); });
+    $('sel-choc').addEventListener('change', e => { state.choc = e.target.value; rendreChoc(); });
+    $('chart-profils').addEventListener('click', e => {
+      const bt = e.target.closest('[data-paire]'); if (!bt) return;
+      [state.a, state.b] = bt.dataset.paire.split(','); remplirMenus(); rendreFace();
+    });
+    $('share-btn').addEventListener('click', async () => {
+      majAdresse();
+      const u = new URL(location.href); u.hash = 'face';
+      try { await navigator.clipboard.writeText(u.href); } catch (e) { window.prompt(t('partager'), u.href); return; }
+      const bt = $('share-btn'); bt.textContent = t('copie'); setTimeout(() => { bt.textContent = t('partager'); }, 1800);
+    });
+    $('lang-btn').addEventListener('click', () => { state.lang = state.lang === 'fr' ? 'en' : 'fr'; ecrire('fievre_lang', state.lang); toutRendre(); });
+    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (DATA) { rendreBandeau(); rendreAudit(); rendreInvariance(); rendreCarte(); } }, 200); });
+    const liens = [...document.querySelectorAll('.nav a')];
+    const obs = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) liens.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('main section').forEach(s => obs.observe(s));
+  }
+  async function demarrer() {
+    const l = lire('fievre_lang');
+    if (l === 'fr' || l === 'en') state.lang = l;
+    brancher();
+    appliquerLangue();
+    try {
+      const r = await fetch('./data.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error(String(r.status));
+      DATA = await r.json();
+      if (!DATA || typeof DATA !== 'object') throw new Error('json');
+    } catch (e) {
+      $('face-msg').textContent = t('load_error'); $('face-msg').hidden = false;
+      return;
+    }
+    const ids = liste('parlements').filter(p => p.id).map(p => p.id);
+    // Paire par défaut : Communes / Assemblée (démo du pitch) si elle existe, sinon la première disponible.
+    const D = liste('decomposition');
+    const d0 = D.find(x => x.a === 'uk_commons' && x.b === 'assemblee') || D.find(x => ids.includes(x.a) && ids.includes(x.b));
+    state.a = d0 ? d0.a : ids[0];
+    state.b = d0 ? d0.b : (ids[1] || ids[0]);
+    const q = new URLSearchParams(location.search);
+    if (ids.includes(q.get('a'))) state.a = q.get('a');
+    if (ids.includes(q.get('b'))) state.b = q.get('b');
+    if (['valence', 'arousal'].includes(q.get('cible'))) state.cible = q.get('cible');
+    toutRendre();
+  }
+  demarrer();
+})();
+</script>
+</body>
+</html>

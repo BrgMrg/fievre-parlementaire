@@ -11,3 +11,9 @@ Dans `data.json` v0.3.1, l'Italie n'a ni les paires Sénat/Italie et Congrès/It
 - `compare/oaxaca.py` : clé de grappe robuste à pandas 3 (dates manquantes) et plus de double arrondi en mode `--paire`.
 
 Fait le 28/11 au soir (data.json v0.4-proxy-nrc). Pour refaire, avec `data/` rempli : `./relancer_italie.sh v0.4-proxy-nrc`, relire `outputs/explications.json`, puis copier `outputs/data.json` dans le site.
+
+## Site (GitHub Pages)
+Le site est dans `docs/` (copie de `fievre-atlas`) : https://brgmrg.github.io/fievre-parlementaire/
+- `python -m compare.export_json` écrit aussi `docs/data.json` : le site suit le programme sans copie à la main.
+- Activation (une fois, par le propriétaire du dépôt) : Settings → Pages → « Deploy from a branch » → `main` / `docs` → Save.
+- Sur un compte GitHub gratuit, Pages n'est disponible que si le dépôt est public.
