@@ -45,7 +45,8 @@ COLONNES = ["id", "clean_text", "date", "source"] + LONGUEUR + STRUCTURE + list(
 PAIRES_TEMOINS = [("assemblee", "senat"), ("uk_commons", "us_congress")]
 PAIRES_MIXTES = [("uk_commons", "assemblee"), ("us_congress", "assemblee"),
                  ("uk_commons", "senat"), ("us_congress", "senat")]
-PAIRES_ITALIE = [("assemblee", "italia"), ("uk_commons", "italia")]
+PAIRES_ITALIE = [("assemblee", "italia"), ("uk_commons", "italia"),
+                 ("senat", "italia"), ("us_congress", "italia")]
 
 
 def construire_echantillon(force: bool = False) -> pd.DataFrame:
@@ -159,7 +160,8 @@ def une_paire(df: pd.DataFrame, a: str, b: str, cible: str, rng) -> dict:
     X, groupes, _ = matrice_X(d)
     y = d[cible].to_numpy(float)
     g = (d["source"] == a).to_numpy(int)
-    grappes = (d["source"].astype(str) + "|" + d["date"].astype(str)).to_numpy()
+    # map(str) : « NaT » pour une date manquante, en pandas 2 comme 3 (astype(str) y laisse NaN en pandas 3)
+    grappes = (d["source"].map(str) + "|" + d["date"].map(str)).to_numpy()
     res = decomposer(X, y, g, np.ones(len(y)), groupes)
     boot = [decomposer(X, y, g, poids_bootstrap(grappes, g, rng), groupes) for _ in range(N_BOOT)]
     st = np.array([r["style"] for r in boot])
@@ -203,11 +205,13 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     contrat = ["a", "b", "cible", "ecart", "composition", "style", "detail_themes", "detail_longueur",
                "detail_structure", "ic_bas", "ic_haut"]
+    contrat_df = res[contrat].round(3)
     if args.paire and (OUT / "decomposition_detail.csv").exists():  # mode paire : on remplace cette paire, on garde les autres
-        ancien = pd.read_csv(OUT / "decomposition_detail.csv")
-        ancien = ancien[~((ancien["a"] == paires[0][0]) & (ancien["b"] == paires[0][1]))]
-        res = pd.concat([ancien, res], ignore_index=True)
-    res[contrat].round(3).to_csv(OUT / "decomposition.csv", index=False)
+        autre = lambda t: t[~((t["a"] == paires[0][0]) & (t["b"] == paires[0][1]))]
+        res = pd.concat([autre(pd.read_csv(OUT / "decomposition_detail.csv")), res], ignore_index=True)
+        if (OUT / "decomposition.csv").exists():  # lignes existantes recopiées telles quelles (pas de double arrondi)
+            contrat_df = pd.concat([autre(pd.read_csv(OUT / "decomposition.csv")), contrat_df], ignore_index=True)
+    contrat_df.to_csv(OUT / "decomposition.csv", index=False)
     res.round(4).to_csv(OUT / "decomposition_detail.csv", index=False)
     print("Écrit : outputs/decomposition.csv et outputs/decomposition_detail.csv")
 

@@ -19,3 +19,13 @@ en,enthousiasme,0.91,0.135,True
 en,exclamatif,0.805,0.554,True
 en,appel_peuple,0.732,0.181,True
 en,technique,0.933,0.523,True
+it,indignation,0.861,0.008,True
+it,attaque,0.5,0.002,False
+it,ironie,0.949,0.02,True
+it,alarme,0.79,0.017,True
+it,solennite,0.846,0.075,True
+it,empathie,0.859,0.026,True
+it,enthousiasme,0.702,0.019,True
+it,exclamatif,0.977,0.332,True
+it,appel_peuple,0.711,0.076,True
+it,technique,0.949,0.366,True
